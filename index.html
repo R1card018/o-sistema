@@ -153,6 +153,7 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
 #pqw{border-color:var(--red);box-shadow:0 0 28px rgba(255,77,109,.5);background:linear-gradient(180deg,rgba(70,10,24,.9),rgba(30,4,12,.94))}#pqw h3{color:var(--red)}
 #surw{border-color:var(--gold);box-shadow:0 0 24px rgba(255,207,90,.4)}#surw h3{color:var(--gold)}
 .big{font:700 24px Rajdhani,sans-serif}
+.verf{text-align:center;color:var(--mute);font:600 14px Rajdhani,sans-serif;margin:14px 0 4px;opacity:.8}
 .meal{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid #12305c}
 .meal .ph{width:84px;height:84px;border-radius:6px;border:1px solid #1f4a85;overflow:hidden;padding:0;background:#050d1e}
 .meal .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -404,6 +405,7 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
     <h3 class="r" style="font-size:20px">Histórico</h3>
     <ul id="loglist"></ul>
   </section>
+  <p class="verf">O Sistema · versão <span id="verf"></span></p>
 </div>
 
 <style>
@@ -446,7 +448,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 13';
+const VER='21/12 · 14';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -996,7 +998,7 @@ function awaken(){
 }
 
 /* ---------- carregar ---------- */
-$('ver').textContent=VER;
+$('ver').textContent=VER;$('verf').textContent=VER;
 function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,shield:0},S.inv);S.week=Object.assign(fresh().week,S.week);S.work=Object.assign(fresh().work,S.work);{const gq=S.quests.find(q=>q.id==='gym');if(!gq)S.quests.unshift({id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false});else gq.p=true}S.sk=Object.assign(fresh().sk,S.sk);if(!S.skInit){S.skInit=true;S.spt=(S.spt||0)+Math.floor(S.level/5)}
  if(!S.wq){S.wq=true;S.quests=S.quests.filter(q=>q.id!=='q2')}if(!S.wat||S.wat.day!==S.day)S.wat={day:S.day,ml:0,log:[],done:false};
  if(!S.q2){S.q2=true;[{id:'sleep',n:'Dormir antes das 23h (foto do relógio ou do resumo de sono)',d:'C',a:'vit',p:true,done:false},{id:'food',n:'Refeição saudável (foto do prato)',d:'D',a:'vit',p:true,done:false},{id:'soda',n:'Dia sem refrigerante',d:'D',a:'vit',p:false,done:false}].forEach(q=>{if(!S.quests.some(x=>x.id===q.id))S.quests.push(q)})}
