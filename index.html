@@ -153,6 +153,26 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
 #pqw{border-color:var(--red);box-shadow:0 0 28px rgba(255,77,109,.5);background:linear-gradient(180deg,rgba(70,10,24,.9),rgba(30,4,12,.94))}#pqw h3{color:var(--red)}
 #surw{border-color:var(--gold);box-shadow:0 0 24px rgba(255,207,90,.4)}#surw h3{color:var(--gold)}
 .big{font:700 24px Rajdhani,sans-serif}
+textarea{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;border:1px solid #1f4a85;border-radius:8px;padding:10px 12px;width:100%;min-height:96px;resize:vertical}
+textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.ptimer{font:700 64px/1 Rajdhani,sans-serif;text-align:center;color:var(--glow);text-shadow:0 0 20px var(--glow);margin:14px 0 4px}
+.ptimer.brk{color:var(--ok);text-shadow:0 0 20px var(--ok)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0 4px}
+.ach{border:1px solid #1f4a85;border-radius:4px;padding:8px;font-size:13px;color:var(--mute);opacity:.45}
+.ach.on{opacity:1;border-color:var(--gold);color:var(--ink);box-shadow:0 0 10px rgba(255,207,90,.25)}
+.ach b{display:block;font:700 16px Rajdhani,sans-serif;color:var(--gold)}
+.clsg{display:grid;gap:8px;margin-top:8px}
+.clsb{text-align:left;border:1px solid #1f4a85;border-radius:6px;padding:10px 12px;min-height:44px}
+.clsb b{display:block;font:700 18px Rajdhani,sans-serif}.clsb small{color:var(--mute)}
+.clsb.rec{border-color:var(--gold)}.clsb.pick{background:rgba(45,140,255,.22);border-color:var(--glow)}
+.shd{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.shd span{border:1px solid #7a5cff;color:#d4c8ff;border-radius:4px;padding:6px 10px;box-shadow:0 0 12px rgba(122,92,255,.45);font:600 15px Rajdhani,sans-serif}
+.req li{padding:4px 0}.req{list-style:none;padding:0;margin:8px 0}
+.ws{background:rgba(4,12,28,.7);border:1px solid #173a6e;border-radius:4px;padding:10px 12px;margin:8px 0}
+.ws div{display:flex;justify-content:space-between;padding:3px 0;font-size:15px}
+.up{color:var(--ok)}.dn{color:var(--red)}
+.jl li{white-space:pre-line}
 .wdots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:8px 0}
 .wdots span{text-align:center;font:600 13px Rajdhani,sans-serif;color:var(--mute)}
 .wdots i{display:block;height:28px;border:1px solid #1f4a85;border-radius:4px;margin-bottom:3px}
@@ -228,6 +248,19 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
       <button class="btn">Adicionar</button>
       <label class="tg"><input type="checkbox" id="qp" checked> Exige foto como prova</label>
     </form>
+    <div class="qh" style="margin-top:26px"><h2>Sala de estudo</h2><span class="cd" id="pcount"></span></div>
+    <p class="qsub">Sessões de 25 min de foco e 5 de pausa. Cada sessão: +20 XP e +10 ouro. A cada 4 sessões, Inteligência +1.</p>
+    <input id="psub" list="pdl" maxlength="40" placeholder="Matéria (ex.: Fisiologia)" aria-label="Matéria" autocomplete="off"><datalist id="pdl"></datalist>
+    <div class="ptimer" id="ptime">25:00</div>
+    <p class="qsub" id="pinfo" style="text-align:center"></p>
+    <div class="prow"><button class="btn" id="pstart">Iniciar foco</button><button class="ghost" id="pstop" disabled>Abandonar</button></div>
+    <div class="qh" style="margin-top:26px"><h2>Biblioteca</h2><span class="cd" id="bcount"></span></div>
+    <p class="qsub">Terminar um livro: +100 XP, +50 ouro e Percepção +2. Prova: foto da capa ou da última página.</p>
+    <div id="bl"></div>
+    <form class="add" id="addb" style="grid-template-columns:minmax(0,1fr) auto">
+      <input id="bn" maxlength="60" placeholder="Livro que estou lendo" aria-label="Título do livro">
+      <button class="btn">Adicionar</button>
+    </form>
   </section>
 
   <section class="tab win shop" id="t-loja">
@@ -248,7 +281,18 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
   </section>
 
   <section class="tab win" id="t-perfil">
-    <h2 class="r" style="font-size:26px;color:var(--glow)">Evolução do físico</h2>
+    <h2 class="r" style="font-size:26px;color:var(--glow)">Classe</h2>
+    <div id="clsbox"></div>
+    <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Habilidades</h2>
+    <p class="qsub" id="sptxt"></p>
+    <div id="skl"></div>
+    <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Exército das sombras</h2>
+    <p class="qsub">Cada hábito mantido 30 dias seguidos (a missão diária também) vira uma sombra. Cada sombra dá +1% de XP em tudo, até 20%.</p>
+    <div id="shl"></div>
+    <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Conquistas</h2>
+    <p class="qsub" id="achn"></p>
+    <div class="achg" id="achl"></div>
+    <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Evolução do físico</h2>
     <p class="qsub" id="fisnext"></p>
     <div class="cmp" id="fiscmp"></div>
     <div class="gal" id="fisgal"></div>
@@ -299,6 +343,13 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
     <h2 class="r" style="font-size:26px;color:var(--glow)">Registro do Sistema</h2>
     <p class="qsub" id="totals"></p>
     <div class="kp" id="kp"></div>
+    <h3 class="r" style="font-size:20px">Relatório semanal</h3>
+    <div id="wsum"></div>
+    <h3 class="r" style="font-size:20px;margin-top:18px">Diário do caçador</h3>
+    <p class="qsub">Como foi o dia? O que aprendeu? Primeiro registro do dia: +10 XP.</p>
+    <textarea id="jtx" maxlength="1000" placeholder="Hoje eu…" aria-label="Diário de hoje"></textarea>
+    <button class="btn" id="jsave" style="width:100%;margin:8px 0">Salvar registro de hoje</button>
+    <ul class="jl" id="jlist" style="list-style:none;padding:0;margin:0 0 18px"></ul>
     <h3 class="r" style="font-size:20px">Últimas 12 semanas</h3>
     <div class="cal" id="cal"></div>
     <div class="leg"><span><i style="background:#2d8cff"></i>cumprida</span><span><i style="background:#ff4d6d"></i>falhou</span><span><i style="background:#0b1a33"></i>sem registro</span></div>
@@ -354,7 +405,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 8';
+const VER='21/12 · 9';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -370,6 +421,31 @@ const SURP=['20 polichinelos','Prancha de 1 minuto','30 abdominais','15 flexões
 const SURPW=['Beber 2 copos de água (foto da garrafa ou copo)','Alongar pescoço e ombros por 2 minutos','Subir pela escada em vez do elevador','Organizar sua mesa de trabalho','Anotar as 3 prioridades do resto do dia','Caminhar 5 minutos no intervalo','Comer uma fruta no lanche','Ficar 30 minutos com a postura correta','Ler 5 páginas ou um artigo no intervalo','Responder uma pendência que você vinha adiando','Limpar a caixa de entrada por 10 minutos','Fazer 1 minuto de respiração lenta'];
 const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const atWork=d=>{const w=S.work;if(!w||!w.on)return false;const hr=d.getHours()+d.getMinutes()/60;return w.days.includes(d.getDay())&&hr>=w.from&&hr<w.to};
+const SK={folego:{n:'Fôlego',d:'+5% de XP em treinos e na diária, por nível'},foco:{n:'Foco',d:'+5% de XP em estudo, por nível'},ganancia:{n:'Ganância',d:'+5% de ouro, por nível'},resist:{n:'Resistência',d:'−10% de XP perdido em penalidades, por nível'},sorte:{n:'Sorte',d:'+3% de chance de item, por nível'}};
+const CLS={guerreiro:{n:'Guerreiro',a:'for',d:'+10% de XP em treinos e na missão diária'},assassino:{n:'Assassino',a:'agi',d:'+15% de XP em emergências e 1 hora a mais de prazo'},tanque:{n:'Tanque',a:'vit',d:'Penalidades de XP pela metade'},mago:{n:'Mago',a:'int',d:'+15% de XP em estudo'},cacador:{n:'Caçador',a:'per',d:'+10% de ouro e mais chance de itens'}};
+const SHN=['Cavaleiro Sombrio','Lobo Sombrio','Arqueiro Sombrio','Guardião Sombrio','Mago Sombrio','Dragão Sombrio','Serpente Sombria','Gigante Sombrio','Corvo Sombrio','Fera Sombria','Lanceiro Sombrio','Golem Sombrio'];
+const ACH=[
+ ['first','Primeiro passo','Conclua a primeira missão diária',s=>s.dailyDone>=1],
+ ['str7','Semana de fogo','7 dias seguidos',s=>s.best>=7],
+ ['str30','Imparável','30 dias seguidos',s=>s.best>=30],
+ ['boss1','Caçador de chefes','Derrote o primeiro chefe',s=>s.bosses>=1],
+ ['boss10','Exterminador','Derrote 10 chefes',s=>s.bosses>=10],
+ ['push100','Cem flexões','Some 100 flexões',s=>((s.tot['Flexões']||{}).v||0)>=100],
+ ['push1k','Mil flexões','Some 1.000 flexões',s=>((s.tot['Flexões']||{}).v||0)>=1000],
+ ['run50','Maratonista','Corra 50 km no total',s=>((s.tot['Corrida']||{}).v||0)>=50],
+ ['gym12','Rato de academia','12 treinos registrados',s=>s.gymTot>=12],
+ ['gym50','Corpo de aço','50 treinos registrados',s=>s.gymTot>=50],
+ ['wk10','Disciplina de ferro','10 semanas seguidas com o treino semanal completo',s=>s.wstreak>=10],
+ ['pomo10','Estudante','10 sessões de estudo',s=>s.pomoTot>=10],
+ ['pomo100','Mente afiada','100 sessões de estudo',s=>s.pomoTot>=100],
+ ['book1','Primeiro livro','Termine um livro',s=>s.books.filter(b=>b.done).length>=1],
+ ['book5','Leitor voraz','Termine 5 livros',s=>s.books.filter(b=>b.done).length>=5],
+ ['sh1','Levante-se','Extraia a primeira sombra',s=>s.shadows.length>=1],
+ ['sh5','Exército','Tenha 5 sombras',s=>s.shadows.length>=5],
+ ['jr7','Escritor','7 registros no diário',s=>Object.keys(s.jr).length>=7],
+ ['surv','Sobrevivente','Saia da Zona de Penalidade',s=>s.pqSurv>=1],
+ ['em10','Pronto para tudo','Conclua 10 missões de emergência',s=>s.emerg>=10],
+ ['cls','Nova classe','Escolha uma classe',s=>!!s.cls]];
 const BOSS=['Cavaleiro de Ferro','Rei dos Goblins','Aranha de Pedra','Lobo da Névoa','Golem de Cristal','Serpente das Sombras','Orc Berserker','Lich do Abismo'];
 const dayNum=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(new Date(y,m-1,d).getTime()/864e5)};
 const need=l=>100+(l-1)*50;
@@ -385,11 +461,14 @@ const TITLES=[
  {id:'ca',n:'Caçador Rank A',d:'nível 50',ok:s=>s.level>=50},
  {id:'mon',n:'Monarca',d:'nível 70',ok:s=>s.level>=70},
  {id:'sab',n:'Sábio',d:'Inteligência 30',ok:s=>s.stats.int>=30},
- {id:'fer',n:'Punho de Ferro',d:'Força 30',ok:s=>s.stats.for>=30}
+ {id:'fer',n:'Punho de Ferro',d:'Força 30',ok:s=>s.stats.for>=30},
+ {id:'leit',n:'Leitor Voraz',d:'5 livros',ok:s=>(s.books||[]).filter(b=>b.done).length>=5},
+ {id:'mente',n:'Mente Afiada',d:'100 sessões de estudo',ok:s=>(s.pomoTot||0)>=100},
+ {id:'som',n:'Monarca das Sombras',d:'5 sombras',ok:s=>(s.shadows||[]).length>=5}
 ];
 const fresh=()=>({v:1,name:'',level:1,xp:0,total:0,points:0,stats:{for:10,agi:10,vit:10,int:10,per:10},
  day:today(),claimed:false,streak:0,best:0,dailyDone:0,qDone:0,title:'desp',penalty:'',proofDaily:true,lastFis:0,fisN:0,
- gold:0,lock:true,work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,g:0,cleared:false,boss:''},
+ gold:0,lock:true,sk:{folego:0,foco:0,ganancia:0,resist:0,sorte:0},spt:0,skInit:false,cls:'',jobReady:false,clsPick:'',shadows:[],jr:{},pomo:null,pd:{},pomoTot:0,subj:[],books:[],wsum:[],ach:{},bosses:0,emerg:0,pqSurv:0,gymTot:0,wstreak:0,q2:false,work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,g:0,cleared:false,boss:''},
  rewards:[{id:'r1',n:'1 hora de videogame',c:300},{id:'r2',n:'Episódio de série',c:150},{id:'r3',n:'Lanche favorito',c:400}],
  daily:[{id:'a',n:'Flexões',b:20,t:20,u:'rep',s:1,c:0},{id:'b',n:'Barra fixa',b:5,t:5,u:'rep',s:1,c:0},{id:'c',n:'Agachamentos',b:30,t:30,u:'rep',s:5,c:0},{id:'d',n:'Corrida',b:2,t:2,u:'km',s:0.5,c:0}],
  quests:[{id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false},{id:'q1',n:'Estudar 30 min',d:'C',a:'int',p:true,done:false},{id:'q2',n:'Beber 2 L de água',d:'E',a:'vit',p:false,done:false},{id:'q3',n:'Ler 10 páginas',d:'D',a:'per',p:true,done:false}],
@@ -408,16 +487,24 @@ function fx(txt,cls=''){const e=document.createElement('div');e.className='fx '+
 function lvEnd(){$('lvup').classList.remove('on');$('modal').style.visibility=''}
 function lvupFX(l){$('lvtxt').textContent='Nível '+l;const o=$('lvup');o.classList.remove('on');void o.offsetWidth;o.classList.add('on');$('modal').style.visibility='hidden';snd('lvup');clearTimeout(o._t);o._t=setTimeout(lvEnd,2500)}
 $('lvup').onclick=lvEnd;
-function addGold(g,quiet){S.gold+=g;if(!quiet){fx('+'+g+' ouro','g');snd('coin')}}
+function xmul(k){let m=1+Math.min(.2,(S.shadows||[]).length*.01);if(k==='treino')m+=.05*S.sk.folego+(S.cls==='guerreiro'?.1:0);if(k==='estudo')m+=.05*S.sk.foco+(S.cls==='mago'?.15:0);if(k==='emerg')m+=S.cls==='assassino'?.15:0;return m}
+function pen(x){return Math.round(x*(1-.1*(S.sk.resist||0))*(S.cls==='tanque'?.5:1))}
+function addGold(g,quiet){g=Math.round(g*(1+.05*(S.sk.ganancia||0)+(S.cls==='cacador'?.1:0)));S.gold+=g;if(!quiet){fx('+'+g+' ouro','g');snd('coin')}}
 const pqActive=()=>!!(S.pq&&!S.pq.done&&S.pq.day===S.day);
 function applyDiff(){const m=MULT[rankOf(S.level)];S.daily.forEach(d=>{if(d.b==null)d.b=d.t;d.t=stepR(d.b*m,d.s);d.c=Math.min(d.c,d.t)})}
-function drop(ch){if(Math.random()>=ch)return '';const r=Math.random(),k=r<.6?'scroll':r<.9?'stone':'shield';if(k==='shield'&&S.inv.shield>=2)return drop(1);S.inv[k]++;log('Item obtido: '+ITEMS[k].n);return ITEMS[k].n}
+function drop(ch){ch=ch+(S.sk.sorte||0)*.03+(S.cls==='cacador'?.05:0);if(Math.random()>=ch)return '';const r=Math.random(),k=r<.6?'scroll':r<.9?'stone':'shield';if(k==='shield'&&S.inv.shield>=2)return drop(1);S.inv[k]++;log('Item obtido: '+ITEMS[k].n);return ITEMS[k].n}
 function weekCheck(){const w=weekId();if(S.week.id===w)return;
  const o=S.week;let msg='';
  if(o.id&&S.name){const weeks=Math.max(1,Math.round((dayNum(w)-dayNum(o.id))/7)),miss=Math.max(0,(o.req||3)-(o.g||0))+3*(weeks-1);
   if(miss>0){if(S.inv.shield>0){S.inv.shield--;msg=`Treino semanal incompleto: faltaram ${miss} ${miss===1?'treino':'treinos'}.\nO Escudo do Monarca absorveu a penalidade.`;log('Escudo do Monarca usado (treino semanal)')}
-   else{const lost=Math.min(S.xp,Math.min(miss,6)*50);S.xp-=lost;msg=`Treino semanal incompleto: faltaram ${miss} ${miss===1?'treino':'treinos'}. Você perdeu ${lost} XP.`;log(`Treino semanal incompleto: −${lost} XP`)}}
-  else if(o.g>(o.req||3))log(`Semana fechada com ${o.g} treinos`)}
+   else{const lost=Math.min(S.xp,pen(Math.min(miss,6)*50));S.xp-=lost;msg=`Treino semanal incompleto: faltaram ${miss} ${miss===1?'treino':'treinos'}. Você perdeu ${lost} XP.`;log(`Treino semanal incompleto: −${lost} XP`)}}
+  else if(o.g>(o.req||3))log(`Semana fechada com ${o.g} treinos`);
+  S.wstreak=(o.g||0)>=(o.req||3)?(S.wstreak||0)+1:0;
+  let xw=0,pw=0;for(let i=0;i<7;i++){const d=addDays(o.id,i);xw+=S.xpd[d]||0;pw+=(S.pd||{})[d]||0}
+  const sm={id:o.id,xp:xw,d:o.d||0,g:o.g||0,q:o.q||0,p:pw,boss:!!o.cleared},pv=(S.wsum||[])[0];
+  S.wsum=[sm].concat(S.wsum||[]).slice(0,12);
+  const cmp=(a,b)=>pv?` (${a>=b?'▲ +':'▼ −'}${Math.abs(a-b)} vs semana anterior)`:'';
+  setTimeout(()=>sys(`XP ganho: ${xw}${cmp(xw,pv&&pv.xp)}\nMissões diárias: ${sm.d}/7${cmp(sm.d,pv&&pv.d)}\nTreinos: ${sm.g}${cmp(sm.g,pv&&pv.g)}\nMissões: ${sm.q}${cmp(sm.q,pv&&pv.q)}\nSessões de estudo: ${pw}${cmp(pw,pv&&pv.p)}\nChefe: ${o.cleared?'derrotado':'não enfrentado'}`,'[ RELATÓRIO SEMANAL ]'),0)}
  const left=7-((new Date().getDay()+6)%7);
  S.week={id:w,d:0,q:0,f:0,g:0,gd:[],req:o.id?3:Math.min(3,left),cleared:false,boss:BOSS[Math.floor(Math.random()*BOSS.length)]};
  if(msg)S.penalty=(S.penalty?S.penalty+'\n\n':'')+msg}
@@ -427,12 +514,12 @@ $('mok').onclick=()=>{queue.shift();showMsg()};
 function log(msg){S.log.unshift({t:Date.now(),m:msg});S.log=S.log.slice(0,80)}
 
 /* ---------- XP e nível ---------- */
-function gain(x,why,full){
- if(!full&&pqActive()){x=Math.round(x/2);why+=' (pela metade: penalidade)'}
+function gain(x,why,full,kind){
+ if(!full){x=Math.round(x*xmul(kind));if(pqActive()){x=Math.round(x/2);why+=' (pela metade: penalidade)'}}
  S.xp+=x;S.total+=x;S.xpd[S.day]=(S.xpd[S.day]||0)+x;log(`+${x} XP · ${why}`);fx('+'+x+' XP');
- const r0=rankOf(S.level);let ups=0;while(S.xp>=need(S.level)){S.xp-=need(S.level);S.level++;S.points+=3;ups++}
+ const r0=rankOf(S.level);let ups=0;let spg=0;while(S.xp>=need(S.level)){S.xp-=need(S.level);S.level++;S.points+=3;ups++;if(S.level%5===0){S.spt++;spg++}}
  if(ups){const r=rankOf(S.level);log(`Subiu para o nível ${S.level}`);lvupFX(S.level);
-  sys(`Você subiu de nível!\nNível ${S.level} · Rank ${r}\n+${ups*3} pontos de atributo para distribuir.`,'[ LEVEL UP ]');
+  sys(`Você subiu de nível!\nNível ${S.level} · Rank ${r}\n+${ups*3} pontos de atributo para distribuir.${spg?`\n+${spg} ponto de habilidade (Perfil).`:''}${S.level>=20&&!S.cls&&S.level-ups<20?'\n\nMissão de mudança de classe liberada no Perfil.':''}`,'[ LEVEL UP ]');
   if(r!==r0){applyDiff();log('Rank '+r+' alcançado');sys(`Rank ${r} alcançado.\nA missão diária ficou mais difícil (×${String(MULT[r]).replace('.',',')}).\nNovo título disponível no Perfil.`,'[ PROMOÇÃO DE RANK ]')}}
 }
 
@@ -448,26 +535,29 @@ function rollover(){
  if(pqFail){if(S.level>1){S.level--;S.xp=0;applyDiff()}msg.push('Você não concluiu a missão da Zona de Penalidade e perdeu 1 nível.');log('Falhou na Zona de Penalidade: −1 nível')}
  if(missed>0){
   if(S.inv.shield>0){S.inv.shield--;msg.push(`Missão diária não concluída${missed>1?` em ${missed} dias`:''}.\nO Escudo do Monarca absorveu a penalidade e sua sequência foi mantida.`);log('Escudo do Monarca usado')}
-  else{const lost=Math.min(S.xp,Math.round(need(S.level)*0.3*Math.min(missed,3)));S.xp-=lost;S.streak=0;
+  else{const lost=Math.min(S.xp,pen(need(S.level)*0.3*Math.min(missed,3)));S.xp-=lost;S.streak=0;
    S.pq={day:t,done:false,txt:S.daily.map(d=>`${num(stepR(d.t*1.5,d.s))} ${d.u} de ${d.n.toLowerCase()}`).join(' · ')};
    msg.push(`Missão diária não concluída${missed>1?` em ${missed} dias`:''}. Você perdeu ${lost} XP e sua sequência foi zerada.\n\nVocê foi enviado à Zona de Penalidade.`);log(`Penalidade: −${lost} XP · Zona de Penalidade`)}
  }
  if(msg.length)S.penalty=(S.penalty?S.penalty+'\n\n':'')+msg.join('\n\n');
  S.daily.forEach(d=>d.c=0);S.quests.forEach(q=>q.done=false);S.claimed=false;S.day=t;S.sur=null;
- const lim=addDays(t,-120);for(const o of[S.hist,S.xpd])for(const k in o)if(k<lim)delete o[k];
+ const lim=addDays(t,-120);for(const o of[S.hist,S.xpd,S.pd])for(const k in o)if(k<lim)delete o[k];
  weekCheck();
  return true;
 }
 
 /* ---------- salvar ---------- */
-function save(){render();try{localStorage.setItem('sistema_v1',JSON.stringify(S))}catch(e){}
+function achCheck(){if(!S.name)return;const nw=ACH.filter(a=>!S.ach[a[0]]&&a[3](S));if(!nw.length)return;
+ nw.forEach(a=>{S.ach[a[0]]=S.day;S.gold+=50;log('Conquista: '+a[1])});
+ sys(nw.map(a=>`${a[1]}: ${a[2]}`).join('\n')+`\n\n+${nw.length*50} ouro`,nw.length>1?'[ CONQUISTAS DESBLOQUEADAS ]':'[ CONQUISTA DESBLOQUEADA ]')}
+function save(){if(loaded)achCheck();render();try{localStorage.setItem('sistema_v1',JSON.stringify(S))}catch(e){}
  try{tx('readwrite',s=>s.put({id:'status',day:S.day,claimed:S.claimed,lastFis:S.lastFis,name:S.name}),'meta').catch(()=>{})}catch(e){}
  }
 
 /* ---------- desenho ---------- */
 function render(){
  $('lv').textContent=S.level;$('pname').textContent=S.name||'Jogador';$('rank').textContent=rankOf(S.level);
- $('title').textContent=(TITLES.find(x=>x.id===S.title)||TITLES[0]).n;
+ $('title').textContent=(S.cls&&CLS[S.cls]?CLS[S.cls].n+' · ':'')+(TITLES.find(x=>x.id===S.title)||TITLES[0]).n;
  $('streak').textContent=`Sequência: ${S.streak} ${S.streak===1?'dia':'dias'} · recorde ${S.best}`;
  $('sync').textContent=S.gold+' ouro';
  const n=need(S.level);$('xpbar').style.width=Math.min(100,S.xp/n*100)+'%';$('xptext').textContent=`${S.xp} / ${n} XP`;
@@ -481,7 +571,7 @@ function render(){
  $('fisnext').textContent=fd?'Atualização pendente: registre na aba Diária.':`${S.fisN} ${S.fisN===1?'registro':'registros'} · próxima atualização em ${new Date(S.lastFis+WEEK).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})}`;
  $('claim').disabled=!all||S.claimed||fd;$('claim').textContent=S.claimed?'Missão diária concluída ✓':all&&fd?'Registre o físico primeiro':all?'Receber recompensa':'Envie a foto de todos os exercícios';
  // missões
- $('qlist').innerHTML=S.quests.length?S.quests.map(q=>`<div class="row ${q.done?'done':''}"><button class="chk ${q.done?'on':''}" data-q="${q.id}" aria-label="Concluir ${esc(q.n)}">${q.done?'✓':''}</button><div class="nm"><b>${esc(q.n)}</b><small><span class="diff" style="color:${DCOL[q.d]}">${q.d}</span>${DXP[q.d]} XP · ${ATTR[q.a]}</small></div>${q.id==='gym'?'<span class="pf on" style="display:inline-flex;align-items:center">semanal</span>':`<button class="pf ${q.p?'on':''}" data-pf="${q.id}" aria-label="Exigir foto em ${esc(q.n)}">foto</button><button class="del" data-x="${q.id}" aria-label="Remover ${esc(q.n)}">✕</button>`}</div>`).join(''):'<p class="qsub">Nenhuma missão. Adicione uma abaixo.</p>';
+ $('qlist').innerHTML=S.quests.length?S.quests.map(q=>`<div class="row ${q.done?'done':''}"><button class="chk ${q.done?'on':''}" data-q="${q.id}" aria-label="Concluir ${esc(q.n)}">${q.done?'✓':''}</button><div class="nm"><b>${esc(q.n)}</b><small><span class="diff" style="color:${DCOL[q.d]}">${q.d}</span>${DXP[q.d]} XP · ${ATTR[q.a]}${(q.last===S.day||q.last===addDays(S.day,-1))&&q.st>1?` · ${q.st} dias seguidos`:''}</small></div>${q.id==='gym'?'<span class="pf on" style="display:inline-flex;align-items:center">semanal</span>':`<button class="pf ${q.p?'on':''}" data-pf="${q.id}" aria-label="Exigir foto em ${esc(q.n)}">foto</button><button class="del" data-x="${q.id}" aria-label="Remover ${esc(q.n)}">✕</button>`}</div>`).join(''):'<p class="qsub">Nenhuma missão. Adicione uma abaixo.</p>';
  // perfil
  $('titles').innerHTML=TITLES.map(x=>{const ok=x.ok(S);return `<button data-ti="${x.id}" class="${S.title===x.id?'on':''}" ${ok?'':'disabled'} title="${x.d||''}">${x.n}${ok?'':' · '+x.d}</button>`}).join('');
  if(document.activeElement?.closest?.('#setd')==null)$('setd').innerHTML=S.daily.map(d=>`<div class="line"><input id="sn-${d.id}" value="${esc(d.n)}" maxlength="30" aria-label="Exercício"><input id="st-${d.id}" type="number" min="0.5" step="0.5" value="${d.b}" aria-label="Meta base"><input id="su-${d.id}" value="${esc(d.u)}" maxlength="8" aria-label="Unidade"></div>`).join('');
@@ -498,7 +588,37 @@ function renderX(){
  $('difftxt').textContent=`Dificuldade do rank ${r}: metas ×${String(MULT[r]).replace('.',',')}. Sobe quando você mudar de rank.`;
  $('pqw').hidden=!pqActive();if(S.pq)$('pqtxt').textContent=S.pq.txt;
  const su=S.sur&&!S.sur.done&&!S.sur.fail&&S.sur.day===S.day;$('surw').hidden=!su;if(su)$('surtxt').textContent=S.sur.n;
- $('sndon').checked=!!S.sound;$('lockon').checked=!!S.lock;
+ $('sndon').checked=!!S.sound;
+ // classe
+ if(S.cls)$('clsbox').innerHTML=`<p class="big" style="color:var(--gold)">${CLS[S.cls].n}</p><p class="qsub">${CLS[S.cls].d}.</p>`;
+ else if(S.level<20)$('clsbox').innerHTML=`<p class="qsub">Nenhuma classe ainda. A missão de mudança de classe libera no nível 20 (faltam ${20-S.level} níveis).</p>`;
+ else if(!S.jobReady)$('clsbox').innerHTML=`<p class="qsub">Missão de mudança de classe: cumpra tudo no mesmo dia.</p><ul class="req">${jobToday().map(([n,ok])=>`<li style="color:${ok?'var(--ok)':'var(--mute)'}">${ok?'✓':'○'} ${n}</li>`).join('')}</ul>`;
+ else{const top=Object.keys(ATTR).sort((a,b)=>S.stats[b]-S.stats[a])[0];
+  $('clsbox').innerHTML=`<p class="qsub">Escolha sua classe. A escolha é permanente e dá +5 no atributo da classe. Em dourado, a recomendada pelo seu atributo mais alto.</p><div class="clsg">${Object.entries(CLS).map(([k,c])=>`<button class="clsb ${c.a===top?'rec':''} ${S.clsPick===k?'pick':''}" data-cls="${k}"><b>${c.n}</b><small>${c.d} · ${ATTR[c.a]} +5</small></button>`).join('')}</div>${S.clsPick?`<button class="btn" data-clsok="1" style="width:100%;margin-top:10px">Confirmar: ${CLS[S.clsPick].n}</button>`:''}`}
+ // habilidades
+ $('sptxt').textContent=`Pontos de habilidade: ${S.spt}. Você ganha 1 a cada 5 níveis. Cada habilidade vai até o nível 3.`;
+ $('skl').innerHTML=Object.entries(SK).map(([k,s])=>`<div class="row"><div class="nm"><b>${s.n} · nível ${S.sk[k]}/3</b><small>${s.d}</small></div><button class="mini gold" data-sk="${k}" ${S.spt<1||S.sk[k]>=3?'disabled':''}>Melhorar</button></div>`).join('');
+ // sombras
+ const pr=S.quests.concat([{id:'daily',n:'Missão diária',st:S.streak,last:S.claimed?S.day:addDays(S.day,-1)}]).filter(q=>!S.shadows.some(x=>x.src===q.id)).map(q=>[q.n,(q.last===S.day||q.last===addDays(S.day,-1))?(q.st||0):0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ $('shl').innerHTML=(S.shadows.length?`<div class="shd">${S.shadows.map(x=>`<span title="${esc(x.from)}">${esc(x.n)}</span>`).join('')}</div><p class="qsub">Bônus atual: +${Math.min(20,S.shadows.length)}% de XP.</p>`:'<p class="qsub">Nenhuma sombra ainda.</p>')+(pr.length?`<p class="qsub">Mais perto de virar sombra: ${pr.map(([n,v])=>`${esc(n)} (${v}/30)`).join(' · ')}</p>`:'');
+ // conquistas
+ const na=ACH.filter(a=>S.ach[a[0]]).length;$('achn').textContent=`${na} de ${ACH.length} desbloqueadas. Cada uma dá 50 ouro.`;
+ $('achl').innerHTML=ACH.map(a=>`<div class="ach ${S.ach[a[0]]?'on':''}"><b>${a[1]}</b>${a[2]}</div>`).join('');
+ // estudo
+ $('pcount').textContent=`hoje ${(S.pd||{})[S.day]||0} · total ${S.pomoTot||0}`;
+ $('pstart').disabled=!!S.pomo;$('pstop').disabled=!S.pomo||S.pomo.mode!=='focus';$('psub').disabled=!!S.pomo;
+ $('pinfo').textContent=S.pomo?(S.pomo.mode==='focus'?`Foco${S.pomo.subj?': '+S.pomo.subj:''}. Pode fechar o app, o tempo continua.`:'Pausa. Levante, beba água, alongue.'):'Pronto para começar.';
+ $('pdl').innerHTML=S.subj.map(s=>`<option value="${esc(s)}">`).join('');
+ // biblioteca
+ const rd=S.books.filter(b=>!b.done),dn=S.books.filter(b=>b.done);$('bcount').textContent=`${dn.length} ${dn.length===1?'livro lido':'livros lidos'}`;
+ $('bl').innerHTML=(rd.length?rd.map(b=>`<div class="row"><div class="nm"><b>${esc(b.n)}</b><small>lendo desde ${b.t.slice(8)}/${b.t.slice(5,7)}</small></div><button class="mini gold" data-bk="${b.id}">Terminei</button><button class="del" data-bx="${b.id}" aria-label="Remover ${esc(b.n)}">✕</button></div>`).join(''):'<p class="qsub">Nenhum livro em leitura.</p>')+(dn.length?`<p class="qsub" style="margin-top:8px">Lidos: ${dn.slice(-8).reverse().map(b=>esc(b.n)).join(' · ')}</p>`:'');
+ // relatório semanal
+ {const w=S.week;let xw=0,pw=0;for(let i=0;i<7;i++){const d=addDays(w.id||weekId(),i);xw+=S.xpd[d]||0;pw+=(S.pd||{})[d]||0}
+  const L=S.wsum&&S.wsum[0];const row=(n,a,b)=>`<div><span>${n}</span><span>${a}${b!=null?` <small class="${a>=b?'up':'dn'}">${a>=b?'▲':'▼'} ${Math.abs(a-b)}</small>`:''}</span></div>`;
+  $('wsum').innerHTML=`<div class="ws"><p class="qsub" style="margin:0 0 4px">Esta semana até agora</p>${row('XP',xw,L?L.xp:null)}${row('Diárias',w.d||0,L?L.d:null)}${row('Treinos',w.g||0,L?L.g:null)}${row('Missões',w.q||0,L?L.q:null)}${row('Sessões de estudo',pw,L?L.p:null)}</div>`+(L?`<div class="ws"><p class="qsub" style="margin:0 0 4px">Semana passada</p>${row('XP',L.xp)}${row('Diárias',L.d)}${row('Treinos',L.g)}${row('Missões',L.q)}${row('Sessões de estudo',L.p)}<div><span>Chefe</span><span>${L.boss?'derrotado':'não enfrentado'}</span></div></div>`:'')}
+ // diário
+ if(document.activeElement!==$('jtx'))$('jtx').value=S.jr[S.day]||'';$('jsave').textContent=S.jr[S.day]?'Atualizar registro de hoje':'Salvar registro de hoje (+10 XP)';
+ $('jlist').innerHTML=Object.keys(S.jr).sort().reverse().filter(d=>d!==S.day).slice(0,10).map(d=>`<li style="padding:8px 0;border-top:1px solid #12305c"><time>${d.slice(8)}/${d.slice(5,7)}</time>${esc(S.jr[d])}</li>`).join('');$('lockon').checked=!!S.lock;
  {const w=S.week,rq=w.req||3,g=w.g||0,gd=w.gd||[],ws=w.id||weekId(),gq=S.quests.find(q=>q.id==='gym');$('gymw').hidden=!S.name||tab!=='daily';
   $('gymn').textContent=`${g} / ${rq} treinos`+(g>rq?` · +${g-rq} extra`:'');
   $('gymdots').innerHTML=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map((n,i)=>{const d=addDays(ws,i);return `<div><i class="${gd.includes(d)?'on':''}${d===S.day?' t':''}"></i><span>${n}</span></div>`}).join('');
@@ -539,13 +659,15 @@ document.body.addEventListener('click',e=>{
   proof(d.n,()=>{d.c=d.t;d.pv=true;fx(d.n+' ✓');save()},{title:'[ PROVA ] ',cancel:`Prova não enviada. ${d.n} continua incompleto.`})}
  else if(b.dataset.q){const q=S.quests.find(x=>x.id===b.dataset.q);if(!q)return;
   if(!q.done){const fin=pr=>{if(q.done)return;q.done=true;S.qDone++;S.week.q++;let bx='';
+   q.pst=q.st||0;q.plast=q.last||'';q.st=(q.last===addDays(S.day,-1)?(q.st||0):0)+1;q.last=S.day;
+   if(q.id==='gym')S.gymTot=(S.gymTot||0)+1;
    if(q.id==='gym'){const w=S.week;w.g=(w.g||0)+1;(w.gd=w.gd||[]).push(S.day);const rq=w.req||3;
     if(w.g===rq)bx=`\nMeta semanal de treino cumprida (${rq}/${rq}).`;
     else if(w.g>rq){S.stats.for++;addGold(20,true);bx=`\nTreino extra nº ${w.g-rq}! Bônus: +30 XP · +20 ouro · Força +1`}
     else bx=`\nTreinos da semana: ${w.g}/${rq}`}
-   const g=Math.round(DXP[q.d]/2);gain(DXP[q.d]+(bx.includes('extra')?30:0),q.n+(bx.includes('extra')?' + bônus de treino extra':''));addGold(g);const it=drop(.08);sys(`Missão concluída: ${q.n}${pr?'\nProva registrada.':''}\n+${DXP[q.d]} XP · +${g} ouro${bx}${it?'\nItem obtido: '+it:''}`);save()};
+   const g=Math.round(DXP[q.d]/2);gain(DXP[q.d]+(bx.includes('extra')?30:0),q.n+(bx.includes('extra')?' + bônus de treino extra':''),false,q.id==='gym'?'treino':q.a==='int'?'estudo':'');shadowCheck(q.id,q.n,q.st);jobCheck();addGold(g);const it=drop(.08);sys(`Missão concluída: ${q.n}${pr?'\nProva registrada.':''}\n+${DXP[q.d]} XP · +${g} ouro${bx}${it?'\nItem obtido: '+it:''}`);save()};
    if(q.p){proof(q.n,fin);return}fin(false);return}
-  else{q.done=false;S.qDone--;S.week.q=Math.max(0,S.week.q-1);if(q.id==='gym'){const w=S.week,rq=w.req||3;if(w.g>rq){S.stats.for=Math.max(0,S.stats.for-1);S.gold=Math.max(0,S.gold-20);S.xp=Math.max(0,S.xp-30);S.total-=30}w.g=Math.max(0,(w.g||0)-1);w.gd=(w.gd||[]).filter(d=>d!==S.day)}S.xp=Math.max(0,S.xp-DXP[q.d]);S.total-=DXP[q.d];S.xpd[S.day]=Math.max(0,(S.xpd[S.day]||0)-DXP[q.d]);S.gold=Math.max(0,S.gold-Math.round(DXP[q.d]/2));log(`Desfeito: ${q.n}`)}save()}
+  else{q.done=false;S.qDone--;q.st=q.pst||0;q.last=q.plast||'';if(q.id==='gym')S.gymTot=Math.max(0,(S.gymTot||0)-1);S.week.q=Math.max(0,S.week.q-1);if(q.id==='gym'){const w=S.week,rq=w.req||3;if(w.g>rq){S.stats.for=Math.max(0,S.stats.for-1);S.gold=Math.max(0,S.gold-20);S.xp=Math.max(0,S.xp-30);S.total-=30}w.g=Math.max(0,(w.g||0)-1);w.gd=(w.gd||[]).filter(d=>d!==S.day)}S.xp=Math.max(0,S.xp-DXP[q.d]);S.total-=DXP[q.d];S.xpd[S.day]=Math.max(0,(S.xpd[S.day]||0)-DXP[q.d]);S.gold=Math.max(0,S.gold-Math.round(DXP[q.d]/2));log(`Desfeito: ${q.n}`)}save()}
  else if(b.dataset.pf){const q=S.quests.find(x=>x.id===b.dataset.pf);if(q){q.p=!q.p;save()}}
  else if(b.dataset.g){showProof(b.dataset.g)}
  else if(b.dataset.f){showProof(b.dataset.f,'fisico')}
@@ -553,6 +675,12 @@ document.body.addEventListener('click',e=>{
  else if(b.dataset.use){const k=b.dataset.use;if(!S.inv[k])return;S.inv[k]--;log('Usou '+ITEMS[k].n);
   if(k==='scroll'){gain(100,'Pergaminho de XP',true)}else{S.points++;sys('+1 ponto de atributo. Distribua na janela de status.')}save()}
  else if(b.dataset.rd){const x=S.rewards.find(r=>r.id===b.dataset.rd);if(!x||pqActive()||S.gold<x.c)return;S.gold-=x.c;snd('coin');log(`Resgatou: ${x.n} (−${x.c} ouro)`);sys(`Recompensa liberada: ${x.n}.\nAproveite, você mereceu.`,'[ RECOMPENSA ]');save()}
+ else if(b.dataset.sk){const k=b.dataset.sk;if(S.spt<1||S.sk[k]>=3)return;S.sk[k]++;S.spt--;snd('ding');log(`Habilidade ${SK[k].n} nível ${S.sk[k]}`);save()}
+ else if(b.dataset.cls){S.clsPick=b.dataset.cls;render()}
+ else if(b.dataset.clsok){const c=S.clsPick;if(!S.jobReady||S.cls||!CLS[c])return;S.cls=c;S.stats[CLS[c].a]+=5;log('Classe escolhida: '+CLS[c].n);lvupFX(S.level);sys(`Você agora é ${CLS[c].n}.\n${CLS[c].d}.\n${ATTR[CLS[c].a]} +5`,'[ MUDANÇA DE CLASSE ]');save()}
+ else if(b.dataset.bk){const k=S.books.find(x=>x.id===b.dataset.bk);if(!k||k.done)return;
+  proof('Livro: '+k.n,()=>{if(k.done)return;k.done=true;k.end=S.day;S.stats.per+=2;addGold(50);sys(`Livro concluído: ${k.n}\n+100 XP · +50 ouro · Percepção +2`,'[ BIBLIOTECA ]');gain(100,'Livro: '+k.n,false,'estudo');save()},{title:'[ LIVRO ] ',cancel:'Prova não enviada. O livro continua em leitura.'})}
+ else if(b.dataset.bx){S.books=S.books.filter(x=>x.id!==b.dataset.bx);save()}
  else if(b.dataset.wd){const d=+b.dataset.wd,a=S.work.days;S.work.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d);save()}
  else if(b.dataset.rx){S.rewards=S.rewards.filter(r=>r.id!==b.dataset.rx);save()}
  else if(b.dataset.x){S.quests=S.quests.filter(x=>x.id!==b.dataset.x);save()}
@@ -569,7 +697,7 @@ function claimDo(pr){if(S.claimed)return;
  S.stats.for++;S.stats.agi++;S.stats.vit++;
  const bonus=Math.min(50,S.streak*5);
  sys(`Missão diária concluída!\nRecompensas:\n+${100+bonus} XP${bonus?` (bônus de sequência +${bonus})`:''}\nForça +1 · Agilidade +1 · Vitalidade +1${pr?'\nProva registrada.':''}`,'[ MISSÃO CONCLUÍDA ]');
- gain(100+bonus,'Missão diária');save()}
+ gain(100+bonus,'Missão diária',false,'treino');shadowCheck('daily','Missão diária',S.streak);jobCheck();save()}
 $('addq').onsubmit=e=>{e.preventDefault();const n=$('qn').value.trim();if(!n)return;
  S.quests.push({id:uid(),n,d:$('qd').value,a:$('qa').value,p:$('qp').checked,done:false});$('qn').value='';save()};
 $('saved').onclick=()=>{S.daily.forEach(d=>{const n=$('sn-'+d.id).value.trim(),t=parseFloat($('st-'+d.id).value),u=$('su-'+d.id).value.trim();
@@ -596,15 +724,15 @@ $('lockx').onclick=()=>$('lock').classList.remove('on');
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(Date.now()-hidAt>1500)lockCheck()});
 $('sndon').onchange=()=>{S.sound=$('sndon').checked;save();snd('ding')};
 $('addr').onsubmit=e=>{e.preventDefault();const n=$('rn').value.trim(),c=Math.max(10,Math.round(+$('rc').value||0));if(!n)return;S.rewards.push({id:uid(),n,c});$('rn').value='';save()};
-$('dboss').onclick=()=>{const w=S.week;if(w.cleared||!(w.d>=5&&(w.g||0)>=(w.req||3)&&w.q>=10&&w.f>=1))return;w.cleared=true;
+$('dboss').onclick=()=>{const w=S.week;if(w.cleared||!(w.d>=5&&(w.g||0)>=(w.req||3)&&w.q>=10&&w.f>=1))return;w.cleared=true;S.bosses=(S.bosses||0)+1;
  const it=drop(1);addGold(200);sys(`${w.boss} foi derrotado!\n+300 XP · +200 ouro\nItem obtido: ${it}`,'[ DUNGEON CONCLUÍDA ]');gain(300,'Chefe: '+w.boss);save()};
-$('pqgo').onclick=()=>{if(!pqActive())return;proof('Zona de Penalidade',()=>{S.pq.done=true;log('Sobreviveu à Zona de Penalidade');sys('Você sobreviveu à Zona de Penalidade.\nXP e loja voltaram ao normal.','[ SISTEMA ]');save()},{title:'[ PENALIDADE ] ',cancel:'Prova não enviada. A missão de penalidade continua pendente.'})};
-$('surgo').onclick=()=>{const s=S.sur;if(!s||s.done||s.fail)return;proof(s.n,()=>{if(s.fail)return;s.done=true;addGold(40);const it=drop(.3);
- sys(`Missão de emergência concluída: ${s.n}\n+60 XP · +40 ouro${it?'\nItem obtido: '+it:''}`,'[ MISSÃO CONCLUÍDA ]');gain(60,'Emergência: '+s.n);save()},{title:'[ EMERGÊNCIA ] ',cancel:'Prova não enviada. O tempo continua correndo.'})};
+$('pqgo').onclick=()=>{if(!pqActive())return;proof('Zona de Penalidade',()=>{S.pq.done=true;S.pqSurv=(S.pqSurv||0)+1;log('Sobreviveu à Zona de Penalidade');sys('Você sobreviveu à Zona de Penalidade.\nXP e loja voltaram ao normal.','[ SISTEMA ]');save()},{title:'[ PENALIDADE ] ',cancel:'Prova não enviada. A missão de penalidade continua pendente.'})};
+$('surgo').onclick=()=>{const s=S.sur;if(!s||s.done||s.fail)return;proof(s.n,()=>{if(s.fail)return;s.done=true;S.emerg=(S.emerg||0)+1;addGold(40);const it=drop(.3);
+ sys(`Missão de emergência concluída: ${s.n}\n+60 XP · +40 ouro${it?'\nItem obtido: '+it:''}`,'[ MISSÃO CONCLUÍDA ]');gain(60,'Emergência: '+s.n,false,'emerg');save()},{title:'[ EMERGÊNCIA ] ',cancel:'Prova não enviada. O tempo continua correndo.'})};
 function surTick(){if(!loaded||!S.name)return;const now=Date.now(),hr=new Date().getHours();
- if(S.sroll!==S.day&&hr>=9&&hr<20){S.sroll=S.day;if(Math.random()<.5){const wk=atWork(new Date())||atWork(new Date(now+2*3600e3)),P=wk?SURPW:SURP;S.sur={day:S.day,n:P[Math.floor(Math.random()*P.length)],exp:now+2*3600e3,done:false,fail:false,wk};log('Missão de emergência: '+S.sur.n);snd('alert');sys(`${S.sur.n}${wk?'\n(Compatível com o trabalho.)':''}\nVocê tem 2 horas. Prova com foto obrigatória.\nRecompensa: 60 XP + 40 ouro.\nFalha: −30 XP.`,'[ MISSÃO DE EMERGÊNCIA ]')}save()}
+ if(S.sroll!==S.day&&hr>=9&&hr<20){S.sroll=S.day;if(Math.random()<.5){const wk=atWork(new Date())||atWork(new Date(now+2*3600e3)),P=wk?SURPW:SURP;S.sur={day:S.day,n:P[Math.floor(Math.random()*P.length)],exp:now+(S.cls==='assassino'?3:2)*3600e3,done:false,fail:false,wk};log('Missão de emergência: '+S.sur.n);snd('alert');sys(`${S.sur.n}${wk?'\n(Compatível com o trabalho.)':''}\nVocê tem ${S.cls==='assassino'?3:2} horas. Prova com foto obrigatória.\nRecompensa: 60 XP + 40 ouro.\nFalha: −30 XP.`,'[ MISSÃO DE EMERGÊNCIA ]')}save()}
  const s=S.sur;if(s&&!s.done&&!s.fail){const left=s.exp-now;
-  if(left<=0){s.fail=true;S.xp=Math.max(0,S.xp-30);log('Emergência falhou: −30 XP');fx('−30 XP','bad');sys(`Missão de emergência falhou: ${s.n}\n−30 XP`,'[ FALHA ]',true);save()}
+  if(left<=0){s.fail=true;const pl=pen(30);S.xp=Math.max(0,S.xp-pl);log(`Emergência falhou: −${pl} XP`);fx(`−${pl} XP`,'bad');sys(`Missão de emergência falhou: ${s.n}\n−${pl} XP`,'[ FALHA ]',true);save()}
   else $('surcd').textContent='Tempo restante '+[left/3600e3,left/60e3%60,left/1e3%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')}}
 $('penalok').onclick=()=>{S.penalty='';save()};
 
@@ -692,10 +820,43 @@ $('avin').onchange=async()=>{const f=$('avin').files[0];if(!f)return;
   if(first){log('Identidade registrada');save();sys('Identidade do Jogador registrada.')}
  }catch(e){sys('Não consegui usar essa foto. Tente outra.','[ ERRO ]',true)}};
 
+/* ---------- sombras ---------- */
+function shadowCheck(src,name,st){if(st<30||S.shadows.some(x=>x.src===src))return;
+ const n=SHN[S.shadows.length%SHN.length];S.shadows.push({src,n,from:name,t:S.day});log(`Sombra extraída: ${n} (${name})`);
+ setTimeout(()=>sys(`30 dias seguidos de "${name}".\nLevante-se.\n\n${n} se juntou ao seu exército.\nXP +1% em tudo.`,'[ EXTRAÇÃO DE SOMBRA ]'),0)}
+
+/* ---------- classe ---------- */
+function jobToday(){const g=S.quests.find(q=>q.id==='gym');return [['Missão diária concluída',S.claimed],['Treino registrado hoje',!!(g&&g.done)],['2 sessões de estudo hoje',((S.pd||{})[S.day]||0)>=2]]}
+function jobCheck(){if(S.level<20||S.cls||S.jobReady)return;if(jobToday().every(x=>x[1])){S.jobReady=true;log('Missão de mudança de classe concluída');setTimeout(()=>sys('Missão de mudança de classe concluída.\nEscolha sua classe no Perfil.','[ MUDANÇA DE CLASSE ]'),0)}}
+
+/* ---------- estudo ---------- */
+const FOC=25*60e3,BRK=5*60e3;
+function pomoTick(){const p=S.pomo,now=Date.now();
+ if(p&&now>=p.end){
+  if(p.mode==='focus'){S.pd[S.day]=(S.pd[S.day]||0)+1;S.pomoTot=(S.pomoTot||0)+1;let ex='';if(S.pomoTot%4===0){S.stats.int++;ex='\nInteligência +1'}
+   if(p.subj&&!S.subj.includes(p.subj))S.subj=[p.subj].concat(S.subj).slice(0,12);
+   S.pomo={mode:'break',end:Math.max(now,p.end)+BRK,subj:p.subj};addGold(10);
+   sys(`Sessão de foco concluída${p.subj?': '+p.subj:''}.\n+20 XP · +10 ouro${ex}\nPausa de 5 minutos.`,'[ ESTUDO ]');gain(20,'Estudo'+(p.subj?': '+p.subj:''),false,'estudo');jobCheck()}
+  else{S.pomo=null;snd('alert');sys('Pausa encerrada. Pronto para outra sessão?','[ ESTUDO ]')}
+  save()}
+ const q=S.pomo,el=$('ptime');if(!el)return;
+ if(q){const l=Math.max(0,q.end-now);el.textContent=String(Math.floor(l/60e3)).padStart(2,'0')+':'+String(Math.floor(l/1e3%60)).padStart(2,'0');el.classList.toggle('brk',q.mode==='break')}
+ else{el.textContent='25:00';el.classList.remove('brk')}}
+$('pstart').onclick=()=>{if(S.pomo)return;const s=$('psub').value.trim();S.pomo={mode:'focus',end:Date.now()+FOC,subj:s};log('Foco iniciado'+(s?': '+s:''));snd('ding');save()};
+$('pstop').onclick=()=>{if(!S.pomo)return;const f=S.pomo.mode==='focus';S.pomo=null;if(f){log('Sessão de foco abandonada');sys('Sessão abandonada. Sem recompensa.','[ ESTUDO ]',true)}save()};
+
+/* ---------- biblioteca ---------- */
+$('addb').onsubmit=e=>{e.preventDefault();const n=$('bn').value.trim();if(!n)return;S.books.push({id:uid(),n,done:false,t:S.day});$('bn').value='';save()};
+
+/* ---------- diário ---------- */
+$('jsave').onclick=()=>{const t=$('jtx').value.trim();if(!t)return;const first=!S.jr[S.day];S.jr[S.day]=t;
+ const ks=Object.keys(S.jr).sort();while(ks.length>365)delete S.jr[ks.shift()];
+ if(first){gain(10,'Diário do caçador');sys('Registro salvo no diário.','[ DIÁRIO ]')}else sys('Registro de hoje atualizado.','[ DIÁRIO ]');$('jtx').blur();save()};
+
 /* ---------- relógio ---------- */
 setInterval(()=>{const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.floor((m-d)/1000);
  $('cd').textContent='Tempo restante '+[s/3600,s/60%60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':');
- if(loaded&&rollover())save();surTick()},1000);
+ if(loaded&&rollover())save();surTick();if(loaded)pomoTick()},1000);
 
 /* ---------- despertar ---------- */
 function awaken(){
@@ -711,7 +872,9 @@ function awaken(){
 
 /* ---------- carregar ---------- */
 $('ver').textContent=VER;
-function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,shield:0},S.inv);S.week=Object.assign(fresh().week,S.week);S.work=Object.assign(fresh().work,S.work);{const gq=S.quests.find(q=>q.id==='gym');if(!gq)S.quests.unshift({id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false});else gq.p=true}weekCheck();applyDiff();loaded=true;rollover();save();awaken();checkAvatar();fisGallery();setTimeout(lockCheck,600)}
+function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,shield:0},S.inv);S.week=Object.assign(fresh().week,S.week);S.work=Object.assign(fresh().work,S.work);{const gq=S.quests.find(q=>q.id==='gym');if(!gq)S.quests.unshift({id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false});else gq.p=true}S.sk=Object.assign(fresh().sk,S.sk);if(!S.skInit){S.skInit=true;S.spt=(S.spt||0)+Math.floor(S.level/5)}
+ if(!S.q2){S.q2=true;[{id:'sleep',n:'Dormir antes das 23h (foto do relógio ou do resumo de sono)',d:'C',a:'vit',p:true,done:false},{id:'food',n:'Refeição saudável (foto do prato)',d:'D',a:'vit',p:true,done:false},{id:'soda',n:'Dia sem refrigerante',d:'D',a:'vit',p:false,done:false}].forEach(q=>{if(!S.quests.some(x=>x.id===q.id))S.quests.push(q)})}
+ weekCheck();applyDiff();loaded=true;rollover();save();awaken();checkAvatar();fisGallery();setTimeout(lockCheck,600)}
 let saved=null;try{const l=localStorage.getItem('sistema_v1');if(l)saved=JSON.parse(l)}catch(e){}
 $('sync').textContent='salvo neste aparelho';
 boot(saved);
