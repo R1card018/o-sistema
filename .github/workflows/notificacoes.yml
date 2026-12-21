@@ -1,0 +1,27 @@
+name: Notificações do Sistema
+
+on:
+  schedule:
+    - cron: '0 11 * * *'   # 08:00 em Recife
+    - cron: '0 21 * * *'   # 18:00 em Recife
+    - cron: '0 0 * * *'    # 21:00 em Recife
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Tipo de aviso (manha, tarde, noite ou teste)'
+        default: 'teste'
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i web-push@3.6.7 --no-save --silent
+      - run: node scripts/enviar.js
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          SLOT: ${{ github.event.inputs.slot }}

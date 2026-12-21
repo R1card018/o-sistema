@@ -167,6 +167,17 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
     <h2 class="r" style="font-size:26px;color:var(--glow)">Títulos</h2>
     <p class="qsub">Toque para equipar. Títulos bloqueados aparecem apagados.</p>
     <div class="titles" id="titles"></div>
+    <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Notificações</h2>
+    <p class="qsub" id="ntxt">Avisos às 8h, 18h e 21h sobre a missão diária e o físico.</p>
+    <div class="set">
+      <button class="btn" id="non">Ativar notificações</button>
+      <div id="nbox" hidden>
+        <p class="qsub">Copie o código abaixo e cole no GitHub, no segredo <b>PUSH_SUBSCRIPTION</b>.</p>
+        <button class="ghost" id="ncopy" style="width:100%">Copiar código de notificação</button>
+        <input id="ncode" readonly aria-label="Código de notificação" style="margin-top:8px">
+      </div>
+      <button class="ghost" id="ntest">Testar notificação neste aparelho</button>
+    </div>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Regras de prova</h2>
     <p class="qsub">Com a regra ligada, a câmera do próprio app abre na hora de concluir e a recompensa só vem com a foto tirada ali, ao vivo. Fotos da galeria não são aceitas. Nas missões, toque em "foto" pra ligar ou desligar.</p>
     <label class="tg"><input type="checkbox" id="pdaily"> Exigir foto pra receber a missão diária</label>
@@ -287,6 +298,7 @@ function rollover(){
 
 /* ---------- salvar ---------- */
 function save(){render();try{localStorage.setItem('sistema_v1',JSON.stringify(S))}catch(e){}
+ try{tx('readwrite',s=>s.put({id:'status',day:S.day,claimed:S.claimed,lastFis:S.lastFis,name:S.name}),'meta').catch(()=>{})}catch(e){}
  }
 
 /* ---------- desenho ---------- */
@@ -401,6 +413,24 @@ async function fisGallery(){try{const all=(await tx('readonly',s=>s.getAll(),'fi
  $('fiscmp').innerHTML=all.length>1?[all[0],all[all.length-1]].map((p,i)=>`<figure><img src="${U(p)}" alt="${i?'Físico mais recente':'Primeiro registro do físico'}"><figcaption>${i?'Agora':'Início'} · ${dt(p)}</figcaption></figure>`).join(''):'';
  $('fisgal').innerHTML=all.length?all.slice().reverse().map(p=>`<button data-f="${p.id}" aria-label="Ver ${esc(p.label)}"><img src="${U(p)}" alt=""></button>`).join(''):'<p class="qsub">Nenhum registro ainda.</p>';
  }catch(e){$('fisgal').innerHTML='<p class="qsub">Indisponível neste navegador.</p>'}}
+
+/* ---------- notificações ---------- */
+const VAPID='BGVPS8dfxTauVki71LSAQaO4YmCiyID3UkKxI99PCC0DeeIGEyjnV2jGNB2HLJ6xnt2KZJOecH6A9diy4i2Dcdo';
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+async function showSub(sub){$('nbox').hidden=false;$('ncode').value=JSON.stringify(sub);$('non').textContent='Notificações ativadas ✓'}
+$('non').onclick=async()=>{
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+  sys(standalone()?'Este aparelho não aceita notificações de apps da web. No iPhone, precisa do iOS 16.4 ou mais novo.':'Pra receber notificações, instale o app: no Safari, toque em Compartilhar > Adicionar à Tela de Início e abra pelo ícone.','[ SISTEMA ]',true);return}
+ try{const perm=await Notification.requestPermission();if(perm!=='granted'){sys('Permissão negada. Libere em Ajustes > Notificações > O Sistema.','[ ERRO ]',true);return}
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+  showSub(sub);sys('Notificações ativadas neste aparelho.\nAgora copie o código de notificação e cole no GitHub.')
+ }catch(e){sys('Não consegui ativar as notificações. Tente de novo.','[ ERRO ]',true)}};
+$('ncopy').onclick=async()=>{try{await navigator.clipboard.writeText($('ncode').value);sys('Código copiado.')}catch(e){$('ncode').select();sys('Selecione o texto do campo e copie.')}};
+$('ntest').onclick=async()=>{try{if(Notification.permission!=='granted'){sys('Ative as notificações primeiro.','[ SISTEMA ]',true);return}
+ const reg=await navigator.serviceWorker.ready;await reg.showNotification('[ SISTEMA ]',{body:'Teste: este aparelho consegue mostrar avisos do Sistema.',icon:'icon-192.png'})}catch(e){sys('Este aparelho não conseguiu mostrar a notificação.','[ ERRO ]',true)}};
+(async()=>{try{if('serviceWorker' in navigator&&'PushManager' in window){const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)showSub(sub)}}catch(e){}})();
 
 /* ---------- foto do jogador ---------- */
 let aurl='';
