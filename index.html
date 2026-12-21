@@ -446,7 +446,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 12';
+const VER='21/12 · 13';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -905,14 +905,14 @@ async function listModels(key){let c=null;try{c=JSON.parse(localStorage.getItem(
 async function gem(parts,json){const key=aiKey();if(!key)throw mkErr('nokey');
  let saved='';try{saved=localStorage.getItem('sistema_aimodel')||''}catch(e){}
  let found=[];try{found=await listModels(key)}catch(e){if(e.message==='key'||e.message==='net')throw e}
- const order=[...new Set([saved,...found,...MODELS].filter(Boolean))].slice(0,6);let last=null;
+ const order=[...new Set([saved,...found,...MODELS].filter(Boolean))].slice(0,10);let last=null,lim=null;
  for(const m of order){const r=await gfetch(GB+`models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:json?{responseMimeType:'application/json',temperature:.4}:{temperature:.4}})});
   const j=await r.json().catch(()=>({}));const msg=j.error&&j.error.message||'';
   if(r.ok){try{localStorage.setItem('sistema_aimodel',m)}catch(e){}return ((j.candidates||[])[0]?.content?.parts||[]).map(x=>x.text||'').join('')}
-  if(r.status===429)throw mkErr('limit',429,msg);
+  if(r.status===429){lim=mkErr('limit',429,`${m}: ${msg}`);continue}
   if(/api key|API_KEY/i.test(msg)||r.status===401)throw mkErr('key',r.status,msg);
   last=mkErr(r.status===403?'perm':'api',r.status,`${m}: ${msg}`)}
- throw last||mkErr('api',0,'nenhum modelo disponível')}
+ throw lim||last||mkErr('api',0,'nenhum modelo disponível')}
 const aiErr=(e,full)=>{const k=e.message;const b=k==='nokey'?'Configure a chave da IA no Perfil pra analisar.':k==='key'?'Chave da IA inválida. Copie de novo pelo botão de copiar.':k==='limit'?'Limite gratuito da IA atingido por agora. Tente mais tarde.':k==='net'?'Sem internet ou conexão bloqueada.':k==='perm'?'A conta Google não liberou a API pra essa chave.':'A IA não respondeu.';
  return full&&(e.code||e.detail)?`${b} [${e.code||'-'}] ${String(e.detail).slice(0,160)}`:b};
 async function analyze(m){const ph=await tx('readonly',s=>s.get(m.ph)).catch(()=>null);if(!ph){m.err='Foto não encontrada.';save();return}
