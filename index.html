@@ -464,7 +464,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 16';
+const VER='21/12 · 17';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -480,13 +480,13 @@ const SURP=['20 polichinelos','Prancha de 1 minuto','30 abdominais','15 flexões
 const SURPW=['Beber 2 copos de água (foto da garrafa ou copo)','Alongar pescoço e ombros por 2 minutos','Subir pela escada em vez do elevador','Organizar sua mesa de trabalho','Anotar as 3 prioridades do resto do dia','Caminhar 5 minutos no intervalo','Comer uma fruta no lanche','Ficar 30 minutos com a postura correta','Ler 5 páginas ou um artigo no intervalo','Responder uma pendência que você vinha adiando','Limpar a caixa de entrada por 10 minutos','Fazer 1 minuto de respiração lenta'];
 const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const atWork=d=>{const w=S.work;if(!w||!w.on)return false;const hr=d.getHours()+d.getMinutes()/60;return w.days.includes(d.getDay())&&hr>=w.from&&hr<w.to};
-const THEMES={sistema:{n:'Sistema',c:['#03060e','#2d8cff','#58c8ff']},gelo:{n:'Gelo',c:['#020a0e','#22d3ee','#a5f3fc']},obsidiana:{n:'Obsidiana',c:['#000','#3d3d3d','#fff']},branco:{n:'Branco',c:['#f3f4f6','#1f2937','#000']},
+const THEMES={sistema:{n:'Sistema',c:['#03060e','#2d8cff','#58c8ff']},gelo:{n:'Gelo',c:['#020a0e','#22d3ee','#a5f3fc'],q:'conclua 3 missões diárias',ok:s=>(s.dailyDone||0)>=3},obsidiana:{n:'Obsidiana',c:['#000','#3d3d3d','#fff'],q:'alcance o nível 5',ok:s=>s.level>=5},branco:{n:'Branco',c:['#f3f4f6','#1f2937','#000'],q:'complete 10 sessões de estudo',ok:s=>(s.pomoTot||0)>=10},
  esmeralda:{n:'Esmeralda',c:['#020a07','#1fd18a','#5dffb0'],q:'7 dias seguidos',ok:s=>s.best>=7},carmesim:{n:'Portal Vermelho',c:['#0c0306','#ff3b5c','#ff8597'],q:'derrote o primeiro chefe',ok:s=>(s.bosses||0)>=1},
  sombras:{n:'Monarca das Sombras',c:['#07040f','#8b5cff','#b794ff'],q:'extraia a primeira sombra',ok:s=>(s.shadows||[]).length>=1},ouro:{n:'Rank S',c:['#0a0803','#e0a400','#ffd166'],q:'alcance o rank S (nível 70)',ok:s=>s.level>=70}};
 const thOpen=k=>!THEMES[k].ok||THEMES[k].ok(S)||(S.thu||[]).includes(k);
 function themeCheck(){if(!S.name)return;S.thu=S.thu||[];const nw=Object.keys(THEMES).filter(k=>THEMES[k].ok&&!S.thu.includes(k)&&THEMES[k].ok(S));if(!nw.length)return;
  S.thu.push(...nw);sys(nw.map(k=>`Tema desbloqueado: ${THEMES[k].n}`).join('\n')+'\nEscolha em Perfil → Tema.','[ RECOMPENSA DE TEMA ]')}
-function applyTheme(){const t=THEMES[S.theme]?S.theme:'sistema';if(t==='sistema')delete document.documentElement.dataset.th;else document.documentElement.dataset.th=t;
+function applyTheme(){if(!THEMES[S.theme]||!thOpen(S.theme))S.theme='sistema';const t=S.theme;if(t==='sistema')delete document.documentElement.dataset.th;else document.documentElement.dataset.th=t;
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEMES[t].c[0];try{localStorage.setItem('sistema_theme',t)}catch(e){}}
 const SK={folego:{n:'Fôlego',d:'+5% de XP em treinos e na diária, por nível'},foco:{n:'Foco',d:'+5% de XP em estudo, por nível'},ganancia:{n:'Ganância',d:'+5% de ouro, por nível'},resist:{n:'Resistência',d:'−10% de XP perdido em penalidades, por nível'},sorte:{n:'Sorte',d:'+3% de chance de item, por nível'}};
 const CLS={guerreiro:{n:'Guerreiro',a:'for',d:'+10% de XP em treinos e na missão diária'},assassino:{n:'Assassino',a:'agi',d:'+15% de XP em emergências e 1 hora a mais de prazo'},tanque:{n:'Tanque',a:'vit',d:'Penalidades de XP pela metade'},mago:{n:'Mago',a:'int',d:'+15% de XP em estudo'},cacador:{n:'Caçador',a:'per',d:'+10% de ouro e mais chance de itens'}};
