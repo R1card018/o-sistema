@@ -281,6 +281,7 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
     <button class="btn" id="saved" style="margin-top:12px">Salvar missão diária</button>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Jogador</h2>
     <div class="set"><input id="nm" maxlength="30" aria-label="Seu nome"><button class="ghost" id="savenm">Renomear</button><button class="ghost" id="avchg">Trocar foto do jogador (pode ser da galeria)</button></div>
+    <p class="qsub" style="margin-top:18px">Versão do app: <b id="ver"></b></p>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Backup</h2>
     <p class="qsub">Seus dados ficam só neste aparelho. Copie o backup de vez em quando e guarde num lugar seguro (notas, WhatsApp pra você mesmo).</p>
     <div class="set">
@@ -349,6 +350,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER='21/12 · 7';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -704,6 +706,7 @@ function awaken(){
 }
 
 /* ---------- carregar ---------- */
+$('ver').textContent=VER;
 function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,shield:0},S.inv);S.week=Object.assign(fresh().week,S.week);S.work=Object.assign(fresh().work,S.work);{const gq=S.quests.find(q=>q.id==='gym');if(!gq)S.quests.unshift({id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false});else gq.p=true}weekCheck();applyDiff();loaded=true;rollover();save();awaken();checkAvatar();fisGallery();setTimeout(lockCheck,600)}
 let saved=null;try{const l=localStorage.getItem('sistema_v1');if(l)saved=JSON.parse(l)}catch(e){}
 $('sync').textContent='salvo neste aparelho';
@@ -713,7 +716,9 @@ $('bkcopy').onclick=async()=>{const t=btoa(unescape(encodeURIComponent(JSON.stri
  try{await navigator.clipboard.writeText(t);sys('Backup copiado. Cole em algum lugar seguro.')}catch(e){$('bkin').value=t;$('bkin').select();sys('Não consegui copiar sozinho. O backup está no campo abaixo: selecione e copie.')}};
 $('bkload').onclick=()=>{try{const st=JSON.parse(decodeURIComponent(escape(atob($('bkin').value.trim()))));if(st.v!==1)throw 0;
  S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,shield:0},S.inv);weekCheck();applyDiff();$('bkin').value='';rollover();save();sys('Backup restaurado.')}catch(e){sys('Backup inválido. Confira se colou o texto inteiro.','[ ERRO ]',true)}};
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const up=()=>r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()});setInterval(up,30*60e3)}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;const go=()=>{if($('camv').classList.contains('on')){setTimeout(go,3000);return}rl=true;location.reload()};go()})}
 }
 </script>
 </body>
