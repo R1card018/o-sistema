@@ -104,6 +104,10 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
 .ctr button{width:44px;height:44px;border:1px solid #1f4a85;border-radius:6px;font-size:20px}
 .ctr .v{min-width:76px;white-space:nowrap;height:44px;text-align:center;font:700 18px Rajdhani,sans-serif;border:1px dashed #2d8cff!important;border-radius:6px;padding:0 4px}.ctr .v:disabled{border-style:solid!important;border-color:var(--ok)!important;color:var(--ok);cursor:default}
 .done .nm b{color:var(--ok)}
+.qty{display:block;font:700 26px/1.1 Rajdhani,sans-serif;color:var(--glow);text-shadow:0 0 10px rgba(88,200,255,.5)}
+.done .qty{color:var(--mute);text-shadow:none}
+.sendp{border-color:var(--glow);color:var(--ink);background:linear-gradient(180deg,#1a5ad6,#0f3c99);box-shadow:0 0 12px rgba(88,200,255,.35);padding:8px 16px}
+.okp{flex:none;color:var(--ok);font:600 15px Rajdhani,sans-serif;border:1px solid var(--ok);border-radius:6px;padding:8px 12px}
 .chk{width:44px;height:44px;border:1px solid var(--glow);border-radius:6px;flex:none;font-size:20px}
 .chk.on{background:var(--glow);color:#03060e}
 .warn{color:var(--red);font-size:14px;margin-top:12px}
@@ -202,7 +206,7 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
   </section>
   <section class="tab on win" id="t-daily">
     <div class="qh"><h2>Missão diária</h2><span class="cd" id="cd">--:--:--</span></div>
-    <p class="qsub">Preparação para se tornar forte. Complete tudo antes da meia-noite. Cada exercício exige foto; toque no placar pra concluir direto.</p>
+    <p class="qsub">Preparação para se tornar forte. Complete tudo antes da meia-noite. Faça cada exercício e envie a foto como prova.</p>
     <div id="dlist"></div>
     <p class="qsub" id="difftxt" style="margin-top:12px"></p>
     <p class="warn">Aviso: falhar na missão diária resulta em penalidade: perda de XP, da sequência e envio à Zona de Penalidade.</p>
@@ -350,7 +354,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 7';
+const VER='21/12 · 8';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -470,12 +474,12 @@ function render(){
  $('stats').innerHTML=Object.keys(ATTR).map(k=>`<div class="st"><div><small>${ATTR[k]}</small><b>${S.stats[k]}</b></div>${S.points?`<button class="plus" data-p="${k}" aria-label="Aumentar ${ATTR[k]}">+</button>`:''}</div>`).join('');
  $('pts').hidden=!S.points;$('pts').textContent=`Pontos disponíveis: ${S.points}`;
  // diária
- $('dlist').innerHTML=S.daily.map(d=>{const ok=d.c>=d.t;return `<div class="row ${ok?'done':''}"><div class="nm"><b>${esc(d.n)}${ok?' ✓':''}</b><small>Meta: ${num(d.t)} ${esc(d.u)}${ok?' · prova enviada':' · foto ao concluir'}</small></div><div class="ctr"><button data-m="${d.id}" aria-label="Diminuir">−</button><button class="v" data-full="${d.id}" aria-label="Concluir ${esc(d.n)} com foto" ${ok?'disabled':''}>${num(d.c)} / ${num(d.t)}</button><button data-a="${d.id}" aria-label="Aumentar">+</button></div></div>`}).join('');
+ $('dlist').innerHTML=S.daily.map(d=>{const ok=d.c>=d.t;return `<div class="row ${ok?'done':''}"><div class="nm"><b>${esc(d.n)}${ok?' ✓':''}</b><span class="qty">${num(d.t)} ${esc(d.u)}</span></div>${ok?'<span class="okp">Prova enviada</span>':`<button class="mini sendp" data-full="${d.id}" aria-label="Enviar foto de ${esc(d.n)}">Enviar foto</button>`}</div>`}).join('');
  const all=S.daily.every(d=>d.c>=d.t);
  const fd=fisDue();$('fisb').hidden=!fd||!S.name;
  $('fistxt').textContent=S.fisN?`Já se passaram 7 dias. Tire uma foto do seu físico pra registrar a semana ${S.fisN+1}. Recompensa: +50 XP · Vitalidade +1. A recompensa da missão diária fica bloqueada até você registrar.`:`O Sistema precisa do registro inicial do seu físico. Tire uma foto de corpo (espelho ou câmera frontal). Recompensa: +50 XP · Vitalidade +1. A recompensa da missão diária fica bloqueada até você registrar.`;
  $('fisnext').textContent=fd?'Atualização pendente: registre na aba Diária.':`${S.fisN} ${S.fisN===1?'registro':'registros'} · próxima atualização em ${new Date(S.lastFis+WEEK).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})}`;
- $('claim').disabled=!all||S.claimed||fd;$('claim').textContent=S.claimed?'Missão diária concluída ✓':all&&fd?'Registre o físico primeiro':all?'Receber recompensa':'Complete todas as metas (cada uma com foto)';
+ $('claim').disabled=!all||S.claimed||fd;$('claim').textContent=S.claimed?'Missão diária concluída ✓':all&&fd?'Registre o físico primeiro':all?'Receber recompensa':'Envie a foto de todos os exercícios';
  // missões
  $('qlist').innerHTML=S.quests.length?S.quests.map(q=>`<div class="row ${q.done?'done':''}"><button class="chk ${q.done?'on':''}" data-q="${q.id}" aria-label="Concluir ${esc(q.n)}">${q.done?'✓':''}</button><div class="nm"><b>${esc(q.n)}</b><small><span class="diff" style="color:${DCOL[q.d]}">${q.d}</span>${DXP[q.d]} XP · ${ATTR[q.a]}</small></div>${q.id==='gym'?'<span class="pf on" style="display:inline-flex;align-items:center">semanal</span>':`<button class="pf ${q.p?'on':''}" data-pf="${q.id}" aria-label="Exigir foto em ${esc(q.n)}">foto</button><button class="del" data-x="${q.id}" aria-label="Remover ${esc(q.n)}">✕</button>`}</div>`).join(''):'<p class="qsub">Nenhuma missão. Adicione uma abaixo.</p>';
  // perfil
