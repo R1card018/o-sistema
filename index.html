@@ -101,6 +101,21 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
 .titles button.on{border-color:var(--gold);color:var(--gold)}
 .titles button:disabled{opacity:.35}
 .set{display:grid;gap:10px;margin-top:12px}
+.pf{font:600 13px Rajdhani,sans-serif;border:1px solid #1f4a85;border-radius:4px;padding:0 8px;min-height:32px;color:var(--mute);flex:none}
+.pf.on{border-color:var(--gold);color:var(--gold)}
+.tg{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.tg input{width:22px;height:22px;min-height:0;flex:none;accent-color:#2d8cff}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin:10px 0 18px}
+.gal button{aspect-ratio:1;border:1px solid #1f4a85;border-radius:4px;overflow:hidden;padding:0}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+#camv{position:fixed;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));z-index:12}
+#camv.on{display:flex}
+#vid{width:100%;max-height:70vh;object-fit:contain;border:1px solid var(--line);border-radius:4px;background:#000}
+.cbar{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:420px}
+.shot{width:72px;height:72px;border-radius:50%;border:4px solid var(--glow);background:rgba(88,200,255,.25);box-shadow:0 0 18px var(--glow)}
+#viewer{position:fixed;inset:0;background:rgba(0,4,12,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px;z-index:11}
+#viewer.on{display:flex}
+#viewer img{max-width:100%;max-height:75vh;border:1px solid var(--line);border-radius:4px}
 .set .line{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
 </style>
 <div class="wrap" style="padding-top:0">
@@ -127,6 +142,7 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
       <select id="qd" aria-label="Dificuldade"><option value="E">Rank E · 10 XP</option><option value="D" selected>Rank D · 20 XP</option><option value="C">Rank C · 35 XP</option><option value="B">Rank B · 50 XP</option><option value="A">Rank A · 80 XP</option></select>
       <select id="qa" aria-label="Atributo"><option value="for">Força</option><option value="agi">Agilidade</option><option value="vit">Vitalidade</option><option value="int" selected>Inteligência</option><option value="per">Percepção</option></select>
       <button class="btn">Adicionar</button>
+      <label class="tg"><input type="checkbox" id="qp" checked> Exige foto como prova</label>
     </form>
   </section>
 
@@ -134,6 +150,9 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
     <h2 class="r" style="font-size:26px;color:var(--glow)">Títulos</h2>
     <p class="qsub">Toque para equipar. Títulos bloqueados aparecem apagados.</p>
     <div class="titles" id="titles"></div>
+    <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Regras de prova</h2>
+    <p class="qsub">Com a regra ligada, a câmera do próprio app abre na hora de concluir e a recompensa só vem com a foto tirada ali, ao vivo. Fotos da galeria não são aceitas. Nas missões, toque em "foto" pra ligar ou desligar.</p>
+    <label class="tg"><input type="checkbox" id="pdaily"> Exigir foto pra receber a missão diária</label>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Configurar missão diária</h2>
     <div class="set" id="setd"></div>
     <button class="btn" id="saved" style="margin-top:12px">Salvar missão diária</button>
@@ -151,6 +170,10 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
   <section class="tab win log" id="t-log">
     <h2 class="r" style="font-size:26px;color:var(--glow)">Registro do Sistema</h2>
     <p class="qsub" id="totals"></p>
+    <h3 class="r" style="font-size:20px">Provas</h3>
+    <p class="qsub">Fotos dos últimos 60 dias, guardadas só neste aparelho (não entram no backup).</p>
+    <div class="gal" id="gal"></div>
+    <h3 class="r" style="font-size:20px">Histórico</h3>
     <ul id="loglist"></ul>
   </section>
 </div>
@@ -175,6 +198,8 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
   <button data-t="perfil">Perfil</button>
   <button data-t="log">Registro</button>
 </nav>
+<div id="camv" role="dialog" aria-modal="true" aria-label="Câmera de prova"><p class="r" id="camt" style="font-size:20px;color:var(--glow);margin:0">[ PROVA ]</p><video id="vid" playsinline autoplay muted></video><div class="cbar"><button class="ghost" id="ccancel">Cancelar</button><button class="shot" id="cshot" aria-label="Tirar foto"></button><button class="ghost" id="cflip">Virar</button></div></div>
+<div id="viewer" role="dialog" aria-modal="true"><img id="vimg" alt="Foto de prova"><p id="vcap" class="qsub" style="margin:0"></p><button class="btn" id="vclose">Fechar</button></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="win"><h3 id="mt">[ SISTEMA ]</h3><p id="mb"></p><button class="btn" id="mok">Confirmar</button></div></div>
 
 <script>
@@ -202,9 +227,9 @@ const TITLES=[
  {id:'fer',n:'Punho de Ferro',d:'Força 30',ok:s=>s.stats.for>=30}
 ];
 const fresh=()=>({v:1,name:'',level:1,xp:0,total:0,points:0,stats:{for:10,agi:10,vit:10,int:10,per:10},
- day:today(),claimed:false,streak:0,best:0,dailyDone:0,qDone:0,title:'desp',penalty:'',
+ day:today(),claimed:false,streak:0,best:0,dailyDone:0,qDone:0,title:'desp',penalty:'',proofDaily:true,
  daily:[{id:'a',n:'Flexões',t:20,u:'rep',s:1,c:0},{id:'b',n:'Barra fixa',t:5,u:'rep',s:1,c:0},{id:'c',n:'Agachamentos',t:30,u:'rep',s:5,c:0},{id:'d',n:'Corrida',t:2,u:'km',s:0.5,c:0}],
- quests:[{id:'q1',n:'Estudar 30 min',d:'C',a:'int',done:false},{id:'q2',n:'Beber 2 L de água',d:'E',a:'vit',done:false},{id:'q3',n:'Ler 10 páginas',d:'D',a:'per',done:false}],
+ quests:[{id:'q1',n:'Estudar 30 min',d:'C',a:'int',p:true,done:false},{id:'q2',n:'Beber 2 L de água',d:'E',a:'vit',p:false,done:false},{id:'q3',n:'Ler 10 páginas',d:'D',a:'per',p:true,done:false}],
  log:[]});
 
 let S=fresh(),tab='daily',loaded=false;
@@ -256,9 +281,10 @@ function render(){
  // diária
  $('dlist').innerHTML=S.daily.map(d=>{const ok=d.c>=d.t;return `<div class="row ${ok?'done':''}"><div class="nm"><b>${esc(d.n)}${ok?' ✓':''}</b><small>Meta: ${d.t} ${esc(d.u)}</small></div><div class="ctr"><button data-m="${d.id}" aria-label="Diminuir">−</button><span class="v">${+d.c.toFixed(1)} / ${d.t}</span><button data-a="${d.id}" aria-label="Aumentar">+</button></div></div>`}).join('');
  const all=S.daily.every(d=>d.c>=d.t);
- $('claim').disabled=!all||S.claimed;$('claim').textContent=S.claimed?'Missão diária concluída ✓':all?'Receber recompensa':'Complete todas as metas';
+ $('claim').disabled=!all||S.claimed;$('claim').textContent=S.claimed?'Missão diária concluída ✓':all?(S.proofDaily?'Tirar foto e receber recompensa':'Receber recompensa'):'Complete todas as metas';
+ $('pdaily').checked=!!S.proofDaily;
  // missões
- $('qlist').innerHTML=S.quests.length?S.quests.map(q=>`<div class="row ${q.done?'done':''}"><button class="chk ${q.done?'on':''}" data-q="${q.id}" aria-label="Concluir ${esc(q.n)}">${q.done?'✓':''}</button><div class="nm"><b>${esc(q.n)}</b><small><span class="diff" style="color:${DCOL[q.d]}">${q.d}</span>${DXP[q.d]} XP · ${ATTR[q.a]}</small></div><button class="del" data-x="${q.id}" aria-label="Remover ${esc(q.n)}">✕</button></div>`).join(''):'<p class="qsub">Nenhuma missão. Adicione uma abaixo.</p>';
+ $('qlist').innerHTML=S.quests.length?S.quests.map(q=>`<div class="row ${q.done?'done':''}"><button class="chk ${q.done?'on':''}" data-q="${q.id}" aria-label="Concluir ${esc(q.n)}">${q.done?'✓':''}</button><div class="nm"><b>${esc(q.n)}</b><small><span class="diff" style="color:${DCOL[q.d]}">${q.d}</span>${DXP[q.d]} XP · ${ATTR[q.a]}</small></div><button class="pf ${q.p?'on':''}" data-pf="${q.id}" aria-label="Exigir foto em ${esc(q.n)}">foto</button><button class="del" data-x="${q.id}" aria-label="Remover ${esc(q.n)}">✕</button></div>`).join(''):'<p class="qsub">Nenhuma missão. Adicione uma abaixo.</p>';
  // perfil
  $('titles').innerHTML=TITLES.map(x=>{const ok=x.ok(S);return `<button data-ti="${x.id}" class="${S.title===x.id?'on':''}" ${ok?'':'disabled'} title="${x.d||''}">${x.n}${ok?'':' · '+x.d}</button>`}).join('');
  if(document.activeElement?.closest?.('#setd')==null)$('setd').innerHTML=S.daily.map(d=>`<div class="line"><input id="sn-${d.id}" value="${esc(d.n)}" maxlength="30" aria-label="Exercício"><input id="st-${d.id}" type="number" min="0.5" step="0.5" value="${d.t}" aria-label="Meta"><input id="su-${d.id}" value="${esc(d.u)}" maxlength="8" aria-label="Unidade"></div>`).join('');
@@ -277,25 +303,65 @@ document.body.addEventListener('click',e=>{
  else if(b.dataset.a||b.dataset.m){const d=S.daily.find(x=>x.id===(b.dataset.a||b.dataset.m));if(!d||S.claimed)return;
   d.c=Math.max(0,Math.min(d.t,+(d.c+(b.dataset.a?d.s:-d.s)).toFixed(2)));save()}
  else if(b.dataset.q){const q=S.quests.find(x=>x.id===b.dataset.q);if(!q)return;
-  if(!q.done){q.done=true;S.qDone++;gain(DXP[q.d],q.n);sys(`Missão concluída: ${q.n}\n+${DXP[q.d]} XP`)}
+  if(!q.done){const fin=pr=>{if(q.done)return;q.done=true;S.qDone++;gain(DXP[q.d],q.n);sys(`Missão concluída: ${q.n}${pr?'\nProva registrada.':''}\n+${DXP[q.d]} XP`);save()};
+   if(q.p){proof(q.n,fin);return}fin(false);return}
   else{q.done=false;S.qDone--;S.xp=Math.max(0,S.xp-DXP[q.d]);S.total-=DXP[q.d];log(`Desfeito: ${q.n}`)}save()}
+ else if(b.dataset.pf){const q=S.quests.find(x=>x.id===b.dataset.pf);if(q){q.p=!q.p;save()}}
+ else if(b.dataset.g){showProof(b.dataset.g)}
  else if(b.dataset.x){S.quests=S.quests.filter(x=>x.id!==b.dataset.x);save()}
  else if(b.dataset.ti){S.title=b.dataset.ti;save()}
- else if(b.dataset.t){tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+tab));scrollTo(0,0)}
+ else if(b.dataset.t){tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+tab));scrollTo(0,0);if(tab==='log')gallery()}
 });
 $('claim').onclick=()=>{if(S.claimed||!S.daily.every(d=>d.c>=d.t))return;
+ if(S.proofDaily)proof('Missão diária',claimDo);else claimDo(false)};
+function claimDo(pr){if(S.claimed)return;
  S.claimed=true;S.dailyDone++;S.streak++;S.best=Math.max(S.best,S.streak);
  S.stats.for++;S.stats.agi++;S.stats.vit++;
  const bonus=Math.min(50,S.streak*5);
- sys(`Missão diária concluída!\nRecompensas:\n+${100+bonus} XP${bonus?` (bônus de sequência +${bonus})`:''}\nForça +1 · Agilidade +1 · Vitalidade +1`,'[ MISSÃO CONCLUÍDA ]');
- gain(100+bonus,'Missão diária');save()};
+ sys(`Missão diária concluída!\nRecompensas:\n+${100+bonus} XP${bonus?` (bônus de sequência +${bonus})`:''}\nForça +1 · Agilidade +1 · Vitalidade +1${pr?'\nProva registrada.':''}`,'[ MISSÃO CONCLUÍDA ]');
+ gain(100+bonus,'Missão diária');save()}
 $('addq').onsubmit=e=>{e.preventDefault();const n=$('qn').value.trim();if(!n)return;
- S.quests.push({id:uid(),n,d:$('qd').value,a:$('qa').value,done:false});$('qn').value='';save()};
+ S.quests.push({id:uid(),n,d:$('qd').value,a:$('qa').value,p:$('qp').checked,done:false});$('qn').value='';save()};
 $('saved').onclick=()=>{S.daily.forEach(d=>{const n=$('sn-'+d.id).value.trim(),t=parseFloat($('st-'+d.id).value),u=$('su-'+d.id).value.trim();
  if(n)d.n=n;if(t>0){d.t=t;d.s=t>=20?5:t>=5?1:0.5;d.c=Math.min(d.c,t)}if(u)d.u=u});
  document.activeElement.blur();save();sys('Missão diária atualizada.')};
 $('savenm').onclick=()=>{const n=$('nm').value.trim();if(n){S.name=n;save()}};
+$('pdaily').onchange=()=>{S.proofDaily=$('pdaily').checked;save()};
 $('penalok').onclick=()=>{S.penalty='';save()};
+
+/* ---------- provas com foto ---------- */
+const idb=new Promise((res,rej)=>{try{const r=indexedDB.open('sistema',1);r.onupgradeneeded=()=>r.result.createObjectStore('provas',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const tx=(mode,fn)=>idb.then(d=>new Promise((res,rej)=>{const t=d.transaction('provas',mode),s=t.objectStore('provas'),r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
+let pending=null,urls=[],stream=null,facing='environment';
+async function startCam(){stopCam();
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1280}},audio:false});
+ $('vid').srcObject=stream;await $('vid').play().catch(()=>{})}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('vid').srcObject=null}
+async function proof(label,cb){
+ if(!navigator.mediaDevices?.getUserMedia){sys('Este navegador não deixa o app usar a câmera. Abra pelo app instalado na Tela de Início ou pelo Safari.','[ ERRO ]',true);return}
+ pending={label,cb};$('camt').textContent='[ PROVA ] '+label;$('camv').classList.add('on');
+ try{await startCam()}catch(e){closeCam();sys('Sem acesso à câmera, não dá pra registrar a prova.\nPermita a câmera pro app (Ajustes > Safari > Câmera) e tente de novo.','[ ERRO ]',true)}}
+function closeCam(){stopCam();$('camv').classList.remove('on');pending=null}
+$('ccancel').onclick=()=>{closeCam();sys('Prova não enviada. A missão continua pendente.','[ SISTEMA ]',true)};
+$('cflip').onclick=()=>{facing=facing==='environment'?'user':'environment';startCam().catch(()=>{})};
+$('cshot').onclick=async()=>{const v=$('vid'),p=pending;if(!p||!v.videoWidth)return;
+ try{const k=Math.min(1,900/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*k),hh=Math.round(v.videoHeight*k);
+  const c=document.createElement('canvas');c.width=w;c.height=hh;const x=c.getContext('2d');x.drawImage(v,0,0,w,hh);closeCam();
+  const now=new Date(),fs=Math.max(14,Math.round(w/28)),txt=now.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+p.label;
+  x.fillStyle='rgba(3,6,14,.72)';x.fillRect(0,hh-fs*2,w,fs*2);x.fillStyle='#58c8ff';x.font=`600 ${fs}px Rajdhani,sans-serif`;x.textBaseline='middle';x.fillText('[ SISTEMA ] '+txt,fs*.6,hh-fs,w-fs*1.2);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.72));
+  await tx('readwrite',s=>s.put({id:'p'+now.getTime(),t:now.getTime(),label:p.label,blob}));
+  p.cb(true);if(tab==='log')gallery();
+ }catch(e){closeCam();sys('Não consegui salvar a foto. Tente de novo.','[ ERRO ]',true)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCam()});
+async function gallery(){try{const all=(await tx('readonly',s=>s.getAll()))||[];all.sort((a,b)=>b.t-a.t);
+ urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+ $('gal').innerHTML=all.length?all.map(p=>{const u=URL.createObjectURL(p.blob);urls.push(u);return `<button data-g="${p.id}" aria-label="Ver prova ${esc(p.label)}"><img src="${u}" alt=""></button>`}).join(''):'<p class="qsub">Nenhuma prova ainda.</p>';
+ }catch(e){$('gal').innerHTML='<p class="qsub">Galeria indisponível neste navegador.</p>'}}
+async function showProof(id){const p=await tx('readonly',s=>s.get(id));if(!p)return;const u=URL.createObjectURL(p.blob);
+ $('vimg').src=u;$('vcap').textContent=new Date(p.t).toLocaleString('pt-BR')+' · '+p.label;$('viewer').classList.add('on');$('vclose').focus()}
+$('vclose').onclick=()=>{URL.revokeObjectURL($('vimg').src);$('vimg').removeAttribute('src');$('viewer').classList.remove('on')};
+tx('readwrite',s=>{const lim=Date.now()-60*864e5,r=s.openCursor();r.onsuccess=()=>{const c=r.result;if(c){if(c.value.t<lim)c.delete();c.continue()}};return null}).catch(()=>{});
 
 /* ---------- relógio ---------- */
 setInterval(()=>{const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.floor((m-d)/1000);
