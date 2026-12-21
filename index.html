@@ -153,6 +153,14 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
 #pqw{border-color:var(--red);box-shadow:0 0 28px rgba(255,77,109,.5);background:linear-gradient(180deg,rgba(70,10,24,.9),rgba(30,4,12,.94))}#pqw h3{color:var(--red)}
 #surw{border-color:var(--gold);box-shadow:0 0 24px rgba(255,207,90,.4)}#surw h3{color:var(--gold)}
 .big{font:700 24px Rajdhani,sans-serif}
+.meal{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid #12305c}
+.meal .ph{width:84px;height:84px;border-radius:6px;border:1px solid #1f4a85;overflow:hidden;padding:0;background:#050d1e}
+.meal .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.meal small{color:var(--mute)}.meal p{margin:4px 0;font-size:14px}
+.vd{display:inline-block;font:700 14px Rajdhani,sans-serif;border:1px solid currentColor;border-radius:4px;padding:0 8px;margin-right:6px}
+.vd.bom{color:var(--ok)}.vd.ok{color:var(--gold)}.vd.ruim{color:var(--red)}.vd.inv{color:var(--mute)}
+.meal details{font-size:14px;margin-top:4px}.meal summary{color:var(--glow);cursor:pointer;min-height:32px;display:flex;align-items:center}
+.meal ul{margin:4px 0;padding-left:18px}
 .water{border-top:1px solid #12305c;padding:12px 0 4px}.water b{font-weight:600}
 .wv{font:700 22px Rajdhani,sans-serif;color:var(--glow)}
 .wbar{height:16px;background:#04101f;border:1px solid #1f4a85;border-radius:8px;overflow:hidden;margin-top:6px}
@@ -247,6 +255,14 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
     <p class="qsub" id="difftxt" style="margin-top:12px"></p>
     <p class="warn">Aviso: falhar na missão diária resulta em penalidade: perda de XP, da sequência e envio à Zona de Penalidade.</p>
     <button class="btn claim" id="claim" disabled>Receber recompensa</button>
+    <div class="qh" style="margin-top:26px"><h2>Alimentação de hoje</h2><span class="cd" id="mcount"></span></div>
+    <p class="qsub">Registre cada refeição com foto e descrição. A IA avalia se fez bem pro seu objetivo. Registro: +10 XP. Refeição aprovada: +15 XP e +5 ouro.</p>
+    <div class="mform">
+      <select id="mtipo" aria-label="Tipo de refeição"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Ceia</option><option>Outro</option></select>
+      <textarea id="mdesc" maxlength="300" placeholder="O que você comeu? Ex.: arroz, feijão, frango grelhado e salada" aria-label="Descrição da refeição" style="min-height:70px;margin-top:8px"></textarea>
+      <button class="btn" id="mgo" style="width:100%;margin-top:8px">Tirar foto e registrar</button>
+    </div>
+    <div id="mlist"></div>
   </section>
 
   <section class="tab win" id="t-quests">
@@ -315,6 +331,15 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
     <h2 class="r" style="font-size:26px;color:var(--glow)">Títulos</h2>
     <p class="qsub">Toque para equipar. Títulos bloqueados aparecem apagados.</p>
     <div class="titles" id="titles"></div>
+    <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">IA de nutrição</h2>
+    <p class="qsub">Usa o Google Gemini com uma chave sua, gratuita. Crie em aistudio.google.com/apikey (entre com sua conta Google e toque em Create API key), copie e cole abaixo. A chave fica só neste aparelho e não entra no backup.</p>
+    <p class="qsub"><a href="https://aistudio.google.com/apikey" style="color:var(--glow)">Abrir aistudio.google.com/apikey</a></p>
+    <div class="set">
+      <input id="aikey" type="password" autocomplete="off" placeholder="Chave da API (começa com AIza…)" aria-label="Chave da API do Gemini">
+      <input id="aigoal" maxlength="80" placeholder="Seu objetivo (ex.: ganhar massa, perder gordura, saúde)" aria-label="Objetivo de alimentação">
+      <div class="prow"><button class="btn" id="aisave">Salvar</button><button class="ghost" id="aitest">Testar conexão</button></div>
+      <p class="qsub" id="aistat" style="margin:0"></p>
+    </div>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Notificações</h2>
     <p class="qsub" id="ntxt">Avisos às 8h, 18h e 21h sobre a missão diária e o físico.</p>
     <div class="set">
@@ -421,7 +446,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 10';
+const VER='21/12 · 11';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -484,7 +509,7 @@ const TITLES=[
 ];
 const fresh=()=>({v:1,name:'',level:1,xp:0,total:0,points:0,stats:{for:10,agi:10,vit:10,int:10,per:10},
  day:today(),claimed:false,streak:0,best:0,dailyDone:0,qDone:0,title:'desp',penalty:'',proofDaily:true,lastFis:0,fisN:0,
- gold:0,lock:true,sk:{folego:0,foco:0,ganancia:0,resist:0,sorte:0},spt:0,skInit:false,cls:'',jobReady:false,clsPick:'',shadows:[],jr:{},pomo:null,pd:{},pomoTot:0,subj:[],books:[],wsum:[],ach:{},bosses:0,emerg:0,pqSurv:0,gymTot:0,wstreak:0,q2:false,peso:0,wat:{day:'',ml:0,log:[],done:false},work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,g:0,cleared:false,boss:''},
+ gold:0,lock:true,sk:{folego:0,foco:0,ganancia:0,resist:0,sorte:0},spt:0,skInit:false,cls:'',jobReady:false,clsPick:'',shadows:[],jr:{},pomo:null,pd:{},pomoTot:0,subj:[],books:[],wsum:[],ach:{},bosses:0,emerg:0,pqSurv:0,gymTot:0,wstreak:0,q2:false,meals:{},peso:0,wat:{day:'',ml:0,log:[],done:false},work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,g:0,cleared:false,boss:''},
  rewards:[{id:'r1',n:'1 hora de videogame',c:300},{id:'r2',n:'Episódio de série',c:150},{id:'r3',n:'Lanche favorito',c:400}],
  daily:[{id:'a',n:'Flexões',b:20,t:20,u:'rep',s:1,c:0},{id:'b',n:'Barra fixa',b:5,t:5,u:'rep',s:1,c:0},{id:'c',n:'Agachamentos',b:30,t:30,u:'rep',s:5,c:0},{id:'d',n:'Corrida',b:2,t:2,u:'km',s:0.5,c:0}],
  quests:[{id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false},{id:'q1',n:'Estudar 30 min',d:'C',a:'int',p:true,done:false},{id:'q3',n:'Ler 10 páginas',d:'D',a:'per',p:true,done:false}],
@@ -609,7 +634,7 @@ function renderX(){
  $('difftxt').textContent=`Dificuldade do rank ${r}: metas ×${String(MULT[r]).replace('.',',')}. Sobe quando você mudar de rank.`;
  $('pqw').hidden=!pqActive();if(S.pq)$('pqtxt').textContent=S.pq.txt;
  const su=S.sur&&!S.sur.done&&!S.sur.fail&&S.sur.day===S.day;$('surw').hidden=!su;if(su)$('surtxt').textContent=S.sur.n;
- $('sndon').checked=!!S.sound;
+ $('sndon').checked=!!S.sound;mealRender();
  // classe
  if(S.cls)$('clsbox').innerHTML=`<p class="big" style="color:var(--gold)">${CLS[S.cls].n}</p><p class="qsub">${CLS[S.cls].d}.</p>`;
  else if(S.level<20)$('clsbox').innerHTML=`<p class="qsub">Nenhuma classe ainda. A missão de mudança de classe libera no nível 20 (faltam ${20-S.level} níveis).</p>`;
@@ -702,6 +727,8 @@ document.body.addEventListener('click',e=>{
  else if(b.dataset.bk){const k=S.books.find(x=>x.id===b.dataset.bk);if(!k||k.done)return;
   proof('Livro: '+k.n,()=>{if(k.done)return;k.done=true;k.end=S.day;S.stats.per+=2;addGold(50);sys(`Livro concluído: ${k.n}\n+100 XP · +50 ouro · Percepção +2`,'[ BIBLIOTECA ]');gain(100,'Livro: '+k.n,false,'estudo');save()},{title:'[ LIVRO ] ',cancel:'Prova não enviada. O livro continua em leitura.'})}
  else if(b.dataset.bx){S.books=S.books.filter(x=>x.id!==b.dataset.bx);save()}
+ else if(b.dataset.ma){const m=(S.meals[S.day]||[]).find(x=>x.id===b.dataset.ma);if(m&&!m.busy)analyze(m)}
+ else if(b.dataset.mp){showProof(b.dataset.mp)}
  else if(b.dataset.wd){const d=+b.dataset.wd,a=S.work.days;S.work.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d);save()}
  else if(b.dataset.rx){S.rewards=S.rewards.filter(r=>r.id!==b.dataset.rx);save()}
  else if(b.dataset.x){S.quests=S.quests.filter(x=>x.id!==b.dataset.x);save()}
@@ -779,7 +806,7 @@ $('cshot').onclick=async()=>{const v=$('vid'),p=pending;if(!p||!v.videoWidth)ret
   x.fillStyle='rgba(3,6,14,.72)';x.fillRect(0,hh-fs*2,w,fs*2);x.fillStyle='#58c8ff';x.font=`600 ${fs}px Rajdhani,sans-serif`;x.textBaseline='middle';x.fillText('[ SISTEMA ] '+txt,fs*.6,hh-fs,w-fs*1.2);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.72));
   await tx('readwrite',s=>s.put({id:'p'+now.getTime(),t:now.getTime(),label:p.label,blob}),p.st);
-  p.cb(true);if(tab==='log')gallery();if(p.st==='fisico')fisGallery();
+  p.cb(true,{id:'p'+now.getTime(),blob});if(tab==='log')gallery();if(p.st==='fisico')fisGallery();
  }catch(e){closeCam();sys('Não consegui salvar a foto. Tente de novo.','[ ERRO ]',true)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCam()});
 async function gallery(){try{const all=(await tx('readonly',s=>s.getAll()))||[];all.sort((a,b)=>b.t-a.t);
@@ -856,6 +883,52 @@ $('wund').onclick=()=>{const l=S.wat.log;if(S.wat.day!==S.day||!l.length)return;
 $('pkgok').onclick=()=>{const k=+$('pkg').value;if(!(k>=30&&k<=250)){sys('Digite um peso entre 30 e 250 kg.','[ ERRO ]',true);return}S.peso=Math.round(k*2)/2;$('pkg').blur();save();sys(`Peso atualizado. Nova meta de água: ${fL(wGoal())}.`,'[ HIDRATAÇÃO ]')};
 $('wkgok').onclick=()=>{const k=+$('wkg').value;if(!(k>=30&&k<=250)){sys('Digite um peso entre 30 e 250 kg.','[ ERRO ]',true);return}S.peso=Math.round(k*2)/2;$('wkg').value='';save();sys(`Meta diária de água: ${fL(wGoal())} (35 ml por kg).`,'[ HIDRATAÇÃO ]')};
 
+/* ---------- alimentação + IA ---------- */
+const AIK='sistema_aikey',AIG='sistema_aigoal';
+const aiKey=()=>{try{return localStorage.getItem(AIK)||''}catch(e){return ''}};
+const aiGoal=()=>{try{return localStorage.getItem(AIG)||''}catch(e){return ''}};
+const MODELS=['gemini-3.6-flash','gemini-3.5-flash','gemini-2.5-flash'];
+const b64blob=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(b)});
+async function gem(parts,json){const key=aiKey();if(!key)throw new Error('nokey');let last;
+ let saved='';try{saved=localStorage.getItem('sistema_aimodel')||''}catch(e){}
+ const order=saved&&MODELS.includes(saved)?[saved].concat(MODELS.filter(x=>x!==saved)):MODELS;
+ for(const m of order){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:json?{responseMimeType:'application/json',temperature:.4}:{temperature:.4}})});
+  if(r.status===404){last=new Error('model');continue}
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(r.status===429?'limit':(r.status===400||r.status===403)?'key':'api');e.detail=j.error&&j.error.message;throw e}
+  try{localStorage.setItem('sistema_aimodel',m)}catch(e){}
+  return ((j.candidates||[])[0]?.content?.parts||[]).map(x=>x.text||'').join('')}
+ throw last||new Error('api')}
+const aiErr=e=>e.message==='nokey'?'Configure a chave da IA no Perfil pra analisar.':e.message==='key'?'Chave da IA inválida. Confira no Perfil.':e.message==='limit'?'Limite gratuito da IA atingido por agora. Tente mais tarde.':'Sem conexão com a IA. Tente de novo.';
+async function analyze(m){const ph=await tx('readonly',s=>s.get(m.ph)).catch(()=>null);if(!ph){m.err='Foto não encontrada.';save();return}
+ m.busy=true;m.err='';mealRender();
+ const prompt=`Você é um nutricionista esportivo, direto e gentil. Analise a refeição da foto (${m.tipo}). Descrição do usuário: "${m.desc||'sem descrição'}". ${S.peso?`Peso: ${S.peso} kg.`:''} Objetivo: ${aiGoal()||'saúde geral e bom desempenho nos treinos'}. Rotina: treina academia 3 ou mais vezes por semana.
+Avalie se essa refeição faz bem pra esse objetivo, sem julgar nem culpar. Não sugira dietas restritivas nem jejum. Se a foto não mostrar comida, use veredito "invalido".
+Responda só com JSON neste formato: {"veredito":"bom"|"ok"|"ruim"|"invalido","nota":0-10,"resumo":"1 frase","positivos":["até 3 itens"],"atencao":["até 3 itens"],"sugestao":"1 dica prática pra próxima vez","kcal":número aproximado,"proteina_g":número aproximado}`;
+ try{const t=await gem([{inline_data:{mime_type:'image/jpeg',data:await b64blob(ph.blob)}},{text:prompt}],true);
+  const a=JSON.parse(t.replace(/^```(json)?|```$/g,'').trim());
+  m.ai={v:['bom','ok','ruim','invalido'].includes(a.veredito)?a.veredito:'ok',n:Math.max(0,Math.min(10,+a.nota||0)),r:String(a.resumo||''),pos:(a.positivos||[]).slice(0,3).map(String),at:(a.atencao||[]).slice(0,3).map(String),s:String(a.sugestao||''),k:Math.round(+a.kcal||0),pr:Math.round(+a.proteina_g||0)};
+  m.busy=false;
+  if(!m.rw&&m.ai.v==='bom'){m.rw=1;addGold(5);gain(15,'Refeição aprovada')}
+  sys(`${m.tipo}: ${m.ai.v==='bom'?'aprovada':m.ai.v==='ok'?'razoável':m.ai.v==='ruim'?'precisa melhorar':'não identificada'} (nota ${m.ai.n}/10)\n${m.ai.r}${m.ai.s?'\n\nDica: '+m.ai.s:''}${m.rw===1&&m.ai.v==='bom'?'\n\n+15 XP · +5 ouro':''}`,'[ ANÁLISE DA IA ]',m.ai.v==='ruim')}
+ catch(e){m.busy=false;m.err=aiErr(e)}
+ save()}
+$('mgo').onclick=()=>{const tipo=$('mtipo').value,desc=$('mdesc').value.trim();
+ proof('Refeição: '+tipo,(ok,ph)=>{if(!ph)return;const m={id:uid(),t:Date.now(),tipo,desc,ph:ph.id,ai:null,err:''};(S.meals[S.day]=S.meals[S.day]||[]).push(m);$('mdesc').value='';
+  gain(10,'Refeição registrada: '+tipo);save();if(aiKey())analyze(m);else{m.err='Configure a chave da IA no Perfil pra analisar.';save()}},{title:'[ REFEIÇÃO ] ',cancel:'Refeição não registrada: a foto é obrigatória.'})};
+let murls=[];
+async function mealRender(){const L=S.meals[S.day]||[];$('mcount').textContent=L.length?`${L.length} ${L.length===1?'refeição':'refeições'}`:'';
+ murls.forEach(u=>URL.revokeObjectURL(u));murls=[];
+ const ph={};for(const m of L){try{const r=await tx('readonly',s=>s.get(m.ph));if(r){const u=URL.createObjectURL(r.blob);murls.push(u);ph[m.id]=u}}catch(e){}}
+ const VN={bom:'Aprovada',ok:'Razoável',ruim:'Precisa melhorar',invalido:'Não identificada'},VC={bom:'bom',ok:'ok',ruim:'ruim',invalido:'inv'};
+ $('mlist').innerHTML=L.slice().reverse().map(m=>{const a=m.ai;return `<div class="meal"><button class="ph" data-mp="${m.ph}" aria-label="Ver foto">${ph[m.id]?`<img src="${ph[m.id]}" alt="">`:''}</button><div>
+  <b>${esc(m.tipo)}</b> <small>${new Date(m.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small>
+  ${m.desc?`<p>${esc(m.desc)}</p>`:''}
+  ${a?`<p><span class="vd ${VC[a.v]}">${VN[a.v]} · ${a.n}/10</span>${esc(a.r)}</p><details><summary>Ver análise</summary>${a.pos.length?`<p style="color:var(--ok)">Pontos bons:</p><ul>${a.pos.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${a.at.length?`<p style="color:var(--gold)">Atenção:</p><ul>${a.at.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${a.s?`<p>Dica: ${esc(a.s)}</p>`:''}${a.k?`<p><small>Estimativa aproximada: ~${a.k} kcal · ~${a.pr} g de proteína</small></p>`:''}</details>`:m.busy?'<p class="qsub" style="margin:4px 0">Analisando…</p>':`<p class="qsub" style="margin:4px 0">${esc(m.err||'Sem análise.')}</p><button class="mini" data-ma="${m.id}">Analisar com IA</button>`}
+ </div></div>`}).join('')}
+$('aisave').onclick=()=>{try{const k=$('aikey').value.trim();if(k)localStorage.setItem(AIK,k);localStorage.setItem(AIG,$('aigoal').value.trim())}catch(e){}$('aikey').value='';aiStat();sys('Configuração da IA salva.','[ IA ]')};
+$('aitest').onclick=async()=>{$('aistat').textContent='Testando…';try{const t=await gem([{text:'Responda apenas: ok'}],false);$('aistat').textContent='Conexão funcionando ✓'}catch(e){$('aistat').textContent=aiErr(e)}};
+function aiStat(){$('aistat').textContent=aiKey()?'Chave configurada ✓':'Nenhuma chave configurada.';if(document.activeElement!==$('aigoal'))$('aigoal').value=aiGoal()}
+
 /* ---------- sombras ---------- */
 function shadowCheck(src,name,st){if(st<30||S.shadows.some(x=>x.src===src))return;
  const n=SHN[S.shadows.length%SHN.length];S.shadows.push({src,n,from:name,t:S.day});log(`Sombra extraída: ${n} (${name})`);
@@ -911,6 +984,7 @@ $('ver').textContent=VER;
 function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,shield:0},S.inv);S.week=Object.assign(fresh().week,S.week);S.work=Object.assign(fresh().work,S.work);{const gq=S.quests.find(q=>q.id==='gym');if(!gq)S.quests.unshift({id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false});else gq.p=true}S.sk=Object.assign(fresh().sk,S.sk);if(!S.skInit){S.skInit=true;S.spt=(S.spt||0)+Math.floor(S.level/5)}
  if(!S.wq){S.wq=true;S.quests=S.quests.filter(q=>q.id!=='q2')}if(!S.wat||S.wat.day!==S.day)S.wat={day:S.day,ml:0,log:[],done:false};
  if(!S.q2){S.q2=true;[{id:'sleep',n:'Dormir antes das 23h (foto do relógio ou do resumo de sono)',d:'C',a:'vit',p:true,done:false},{id:'food',n:'Refeição saudável (foto do prato)',d:'D',a:'vit',p:true,done:false},{id:'soda',n:'Dia sem refrigerante',d:'D',a:'vit',p:false,done:false}].forEach(q=>{if(!S.quests.some(x=>x.id===q.id))S.quests.push(q)})}
+ {const lim=addDays(S.day,-7);for(const k in S.meals)if(k<lim)delete S.meals[k];for(const k in S.meals)S.meals[k].forEach(m=>m.busy=false)}aiStat();
  weekCheck();applyDiff();loaded=true;rollover();save();awaken();checkAvatar();fisGallery();setTimeout(lockCheck,600)}
 let saved=null;try{const l=localStorage.getItem('sistema_v1');if(l)saved=JSON.parse(l)}catch(e){}
 $('sync').textContent='salvo neste aparelho';
