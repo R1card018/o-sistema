@@ -312,13 +312,13 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 
   <section class="tab win shop" id="t-loja">
     <div class="qh"><h2>Loja do Sistema</h2><span class="price" id="gold2"></span></div>
-    <p class="qsub">Ganhe ouro com missões: diária 50, missão 5 a 40, emergência 40, físico 30, chefe 200.</p>
+    <p class="qsub">Ganhe ouro com missões: diária 50, missão 5 a 40, emergência 40, físico 30, chefe 200. Alguns itens só aparecem quando você sobe de rank.</p>
     <p class="warn" id="shoplock" hidden>Loja bloqueada: conclua a missão da Zona de Penalidade.</p>
     <div id="items"></div>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Inventário</h2>
     <div id="inv"></div>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Recompensas pessoais</h2>
-    <p class="qsub">Coisas da vida real que você só pode fazer depois de pagar com ouro.</p>
+    <p class="qsub">Crie suas próprias recompensas da vida real (ex.: 1 hora de videogame) e só se permita depois de pagar com ouro.</p>
     <div id="rws"></div>
     <form class="add" id="addr" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto">
       <input id="rn" placeholder="Ex.: 1 hora de videogame" maxlength="50" aria-label="Recompensa">
@@ -464,7 +464,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 17';
+const VER='21/12 · 18';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -475,15 +475,15 @@ const weekId=()=>addDays(today(),-((new Date().getDay()+6)%7));
 const MULT={E:1,D:1.25,C:1.5,B:1.75,A:2,S:2.5};
 const stepR=(v,s)=>Math.max(s,Math.round(v/s)*s);
 const num=v=>String(+(+v).toFixed(1)).replace('.',',');
-const ITEMS={scroll:{n:'Pergaminho de XP',d:'Use para ganhar 100 XP.',c:150},stone:{n:'Pedra de Atributo',d:'Use para ganhar 1 ponto de atributo.',c:250},shield:{n:'Escudo do Monarca',d:'Absorve a próxima penalidade sozinho. Máximo 2.',c:400}};
+const ITEMS={scroll:{n:'Pergaminho de XP',d:'Use para ganhar 100 XP.',c:150,lv:1},stone:{n:'Pedra de Atributo',d:'Use para ganhar 1 ponto de atributo.',c:250,lv:10},time:{n:'Poção de Tempo',d:'Use para ganhar +1 hora na missão de emergência ativa.',c:120,lv:10},shield:{n:'Escudo do Monarca',d:'Absorve a próxima penalidade sozinho. Máximo 2.',c:400,lv:20}};
 const SURP=['20 polichinelos','Prancha de 1 minuto','30 abdominais','15 flexões','10 minutos de alongamento','Arrumar o quarto','Organizar a mesa de estudos','Ler 5 páginas','Caminhar 10 minutos','Beber um copo de água','Revisar 10 minutos de matéria','40 agachamentos'];
 const SURPW=['Beber 2 copos de água (foto da garrafa ou copo)','Alongar pescoço e ombros por 2 minutos','Subir pela escada em vez do elevador','Organizar sua mesa de trabalho','Anotar as 3 prioridades do resto do dia','Caminhar 5 minutos no intervalo','Comer uma fruta no lanche','Ficar 30 minutos com a postura correta','Ler 5 páginas ou um artigo no intervalo','Responder uma pendência que você vinha adiando','Limpar a caixa de entrada por 10 minutos','Fazer 1 minuto de respiração lenta'];
 const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const atWork=d=>{const w=S.work;if(!w||!w.on)return false;const hr=d.getHours()+d.getMinutes()/60;return w.days.includes(d.getDay())&&hr>=w.from&&hr<w.to};
-const THEMES={sistema:{n:'Sistema',c:['#03060e','#2d8cff','#58c8ff']},gelo:{n:'Gelo',c:['#020a0e','#22d3ee','#a5f3fc'],q:'conclua 3 missões diárias',ok:s=>(s.dailyDone||0)>=3},obsidiana:{n:'Obsidiana',c:['#000','#3d3d3d','#fff'],q:'alcance o nível 5',ok:s=>s.level>=5},branco:{n:'Branco',c:['#f3f4f6','#1f2937','#000'],q:'complete 10 sessões de estudo',ok:s=>(s.pomoTot||0)>=10},
+const THEMES={sistema:{n:'Sistema',c:['#03060e','#2d8cff','#58c8ff']},gelo:{n:'Gelo',c:['#020a0e','#22d3ee','#a5f3fc'],p:400},obsidiana:{n:'Obsidiana',c:['#000','#3d3d3d','#fff'],p:600},branco:{n:'Branco',c:['#f3f4f6','#1f2937','#000'],p:600},
  esmeralda:{n:'Esmeralda',c:['#020a07','#1fd18a','#5dffb0'],q:'7 dias seguidos',ok:s=>s.best>=7},carmesim:{n:'Portal Vermelho',c:['#0c0306','#ff3b5c','#ff8597'],q:'derrote o primeiro chefe',ok:s=>(s.bosses||0)>=1},
  sombras:{n:'Monarca das Sombras',c:['#07040f','#8b5cff','#b794ff'],q:'extraia a primeira sombra',ok:s=>(s.shadows||[]).length>=1},ouro:{n:'Rank S',c:['#0a0803','#e0a400','#ffd166'],q:'alcance o rank S (nível 70)',ok:s=>s.level>=70}};
-const thOpen=k=>!THEMES[k].ok||THEMES[k].ok(S)||(S.thu||[]).includes(k);
+const thOpen=k=>k==='sistema'||(S.thu||[]).includes(k)||!!(THEMES[k].ok&&THEMES[k].ok(S));
 function themeCheck(){if(!S.name)return;S.thu=S.thu||[];const nw=Object.keys(THEMES).filter(k=>THEMES[k].ok&&!S.thu.includes(k)&&THEMES[k].ok(S));if(!nw.length)return;
  S.thu.push(...nw);sys(nw.map(k=>`Tema desbloqueado: ${THEMES[k].n}`).join('\n')+'\nEscolha em Perfil → Tema.','[ RECOMPENSA DE TEMA ]')}
 function applyTheme(){if(!THEMES[S.theme]||!thOpen(S.theme))S.theme='sistema';const t=S.theme;if(t==='sistema')delete document.documentElement.dataset.th;else document.documentElement.dataset.th=t;
@@ -535,8 +535,8 @@ const TITLES=[
 ];
 const fresh=()=>({v:1,name:'',level:1,xp:0,total:0,points:0,stats:{for:10,agi:10,vit:10,int:10,per:10},
  day:today(),claimed:false,streak:0,best:0,dailyDone:0,qDone:0,title:'desp',penalty:'',proofDaily:true,lastFis:0,fisN:0,
- gold:0,lock:true,theme:'sistema',sk:{folego:0,foco:0,ganancia:0,resist:0,sorte:0},spt:0,skInit:false,cls:'',jobReady:false,clsPick:'',shadows:[],jr:{},pomo:null,pd:{},pomoTot:0,subj:[],books:[],wsum:[],ach:{},bosses:0,emerg:0,pqSurv:0,gymTot:0,wstreak:0,q2:false,meals:{},peso:0,wat:{day:'',ml:0,log:[],done:false},work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,g:0,cleared:false,boss:''},
- rewards:[{id:'r1',n:'1 hora de videogame',c:300},{id:'r2',n:'Episódio de série',c:150},{id:'r3',n:'Lanche favorito',c:400}],
+ gold:0,lock:true,theme:'sistema',sk:{folego:0,foco:0,ganancia:0,resist:0,sorte:0},spt:0,skInit:false,cls:'',jobReady:false,clsPick:'',shadows:[],jr:{},pomo:null,pd:{},pomoTot:0,subj:[],books:[],wsum:[],ach:{},bosses:0,emerg:0,pqSurv:0,gymTot:0,wstreak:0,q2:false,meals:{},peso:0,wat:{day:'',ml:0,log:[],done:false},work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,time:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,g:0,cleared:false,boss:''},
+ rewards:[],
  daily:[{id:'a',n:'Flexões',b:20,t:20,u:'rep',s:1,c:0},{id:'b',n:'Barra fixa',b:5,t:5,u:'rep',s:1,c:0},{id:'c',n:'Agachamentos',b:30,t:30,u:'rep',s:5,c:0},{id:'d',n:'Corrida',b:2,t:2,u:'km',s:0.5,c:0}],
  quests:[{id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false},{id:'q1',n:'Estudar 30 min',d:'C',a:'int',p:true,done:false},{id:'q3',n:'Ler 10 páginas',d:'D',a:'per',p:true,done:false}],
  log:[]});
@@ -661,7 +661,7 @@ function renderX(){
  $('pqw').hidden=!pqActive();if(S.pq)$('pqtxt').textContent=S.pq.txt;
  const su=S.sur&&!S.sur.done&&!S.sur.fail&&S.sur.day===S.day;$('surw').hidden=!su;if(su)$('surtxt').textContent=S.sur.n;
  $('sndon').checked=!!S.sound;
- $('thl').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button class="thb ${(S.theme||'sistema')===k?'on':''}" data-th="${k}" ${thOpen(k)?'':'disabled'}><b>${t.n}</b>${t.c.map(c=>`<i style="background:${c}"></i>`).join('')}${thOpen(k)?'':`<small>Bloqueado: ${t.q}</small>`}</button>`).join('');mealRender();
+ $('thl').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button class="thb ${(S.theme||'sistema')===k?'on':''}" data-th="${k}" ${thOpen(k)?'':'disabled'}><b>${t.n}</b>${t.c.map(c=>`<i style="background:${c}"></i>`).join('')}${thOpen(k)?'':`<small>${t.p?`À venda na Loja: ${t.p} ouro`:'Bloqueado: '+t.q}</small>`}</button>`).join('');mealRender();
  // classe
  if(S.cls)$('clsbox').innerHTML=`<p class="big" style="color:var(--gold)">${CLS[S.cls].n}</p><p class="qsub">${CLS[S.cls].d}.</p>`;
  else if(S.level<20)$('clsbox').innerHTML=`<p class="qsub">Nenhuma classe ainda. A missão de mudança de classe libera no nível 20 (faltam ${20-S.level} níveis).</p>`;
@@ -706,7 +706,8 @@ function renderX(){
  const ready=O.every(([,v,m])=>v>=m);$('dboss').disabled=!ready||w.cleared;$('dboss').textContent=w.cleared?'Dungeon concluída ✓':ready?`Enfrentar ${w.boss}`:'Objetivos incompletos';
  const dl=7-((new Date().getDay()+6)%7);$('dcd').textContent=dl===1?'último dia':`${dl} dias restantes`;
  const lock=pqActive();$('gold2').textContent=S.gold+' ouro';$('shoplock').hidden=!lock;
- $('items').innerHTML=Object.entries(ITEMS).map(([k,it])=>`<div class="row"><div class="nm"><b>${it.n}</b><small>${it.d}</small></div><span class="price">${it.c}</span><button class="mini gold" data-buy="${k}" ${lock||S.gold<it.c||(k==='shield'&&S.inv.shield>=2)?'disabled':''}>Comprar</button></div>`).join('');
+ $('items').innerHTML=Object.entries(ITEMS).map(([k,it])=>{const op=S.level>=it.lv;return `<div class="row" style="${op?'':'opacity:.5'}"><div class="nm"><b>${it.n}</b><small>${op?it.d:`Bloqueado: libera no Rank ${rankOf(it.lv)} (nível ${it.lv})`}</small></div><span class="price">${it.c}</span><button class="mini gold" data-buy="${k}" ${!op||lock||S.gold<it.c||(k==='shield'&&S.inv.shield>=2)?'disabled':''}>Comprar</button></div>`}).join('')
+  +`<h3 class="r" style="font-size:20px;margin-top:16px">Temas</h3>`+Object.entries(THEMES).filter(([,t])=>t.p).map(([k,t])=>{const own=(S.thu||[]).includes(k);return `<div class="row"><div class="nm"><b>${t.n}</b><small>${t.c.map(c=>`<i style="display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:3px;background:${c};border:1px solid rgba(255,255,255,.25)"></i>`).join('')}</small></div>${own?'<span class="okp">Comprado</span>':`<span class="price">${t.p}</span><button class="mini gold" data-bth="${k}" ${lock||S.gold<t.p?'disabled':''}>Comprar</button>`}</div>`}).join('');
  const own=Object.entries(ITEMS).filter(([k])=>S.inv[k]>0);
  $('inv').innerHTML=own.length?own.map(([k,it])=>`<div class="row"><div class="nm"><b>${it.n} ×${S.inv[k]}</b><small>${k==='shield'?'Ativo: protege sozinho':it.d}</small></div>${k!=='shield'?`<button class="mini" data-use="${k}">Usar</button>`:''}</div>`).join(''):'<p class="qsub">Vazio. Itens caem de missões e do chefe, ou podem ser comprados.</p>';
  $('rws').innerHTML=S.rewards.length?S.rewards.map(x=>`<div class="row"><div class="nm"><b>${esc(x.n)}</b></div><span class="price">${x.c}</span><button class="mini gold" data-rd="${x.id}" ${lock||S.gold<x.c?'disabled':''}>Resgatar</button><button class="del" data-rx="${x.id}" aria-label="Remover ${esc(x.n)}">✕</button></div>`).join(''):'<p class="qsub">Nenhuma recompensa criada.</p>';
@@ -744,9 +745,11 @@ document.body.addEventListener('click',e=>{
  else if(b.dataset.pf){const q=S.quests.find(x=>x.id===b.dataset.pf);if(q){q.p=!q.p;save()}}
  else if(b.dataset.g){showProof(b.dataset.g)}
  else if(b.dataset.f){showProof(b.dataset.f,'fisico')}
- else if(b.dataset.buy){const k=b.dataset.buy,it=ITEMS[k];if(pqActive()||S.gold<it.c)return;S.gold-=it.c;S.inv[k]++;snd('coin');log('Comprou '+it.n);sys(`Você comprou ${it.n}.`);save()}
+ else if(b.dataset.bth){const k=b.dataset.bth,t=THEMES[k];if(!t||!t.p||pqActive()||S.gold<t.p||(S.thu||[]).includes(k))return;S.gold-=t.p;(S.thu=S.thu||[]).push(k);snd('coin');log('Comprou o tema '+t.n);sys(`Tema ${t.n} comprado.\nAtive em Perfil → Tema.`,'[ LOJA ]');save()}
+ else if(b.dataset.buy){const k=b.dataset.buy,it=ITEMS[k];if(pqActive()||S.gold<it.c||S.level<it.lv)return;S.gold-=it.c;S.inv[k]++;snd('coin');log('Comprou '+it.n);sys(`Você comprou ${it.n}.`);save()}
  else if(b.dataset.use){const k=b.dataset.use;if(!S.inv[k])return;S.inv[k]--;log('Usou '+ITEMS[k].n);
-  if(k==='scroll'){gain(100,'Pergaminho de XP',true)}else{S.points++;sys('+1 ponto de atributo. Distribua na janela de status.')}save()}
+  if(k==='time'){const s=S.sur;if(!s||s.done||s.fail||s.day!==S.day){S.inv[k]++;sys('Nenhuma missão de emergência ativa agora. A poção ficou guardada.','[ SISTEMA ]',true);return}s.exp+=3600e3;sys('+1 hora na missão de emergência.','[ POÇÃO DE TEMPO ]')}
+  else if(k==='scroll'){gain(100,'Pergaminho de XP',true)}else{S.points++;sys('+1 ponto de atributo. Distribua na janela de status.')}save()}
  else if(b.dataset.rd){const x=S.rewards.find(r=>r.id===b.dataset.rd);if(!x||pqActive()||S.gold<x.c)return;S.gold-=x.c;snd('coin');log(`Resgatou: ${x.n} (−${x.c} ouro)`);sys(`Recompensa liberada: ${x.n}.\nAproveite, você mereceu.`,'[ RECOMPENSA ]');save()}
  else if(b.dataset.sk){const k=b.dataset.sk;if(S.spt<1||S.sk[k]>=3)return;S.sk[k]++;S.spt--;snd('ding');log(`Habilidade ${SK[k].n} nível ${S.sk[k]}`);save()}
  else if(b.dataset.cls){S.clsPick=b.dataset.cls;render()}
@@ -1025,7 +1028,7 @@ function awaken(){
 
 /* ---------- carregar ---------- */
 $('ver').textContent=VER;$('verf').textContent=VER;
-function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,shield:0},S.inv);S.week=Object.assign(fresh().week,S.week);S.work=Object.assign(fresh().work,S.work);{const gq=S.quests.find(q=>q.id==='gym');if(!gq)S.quests.unshift({id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false});else gq.p=true}S.sk=Object.assign(fresh().sk,S.sk);if(!S.skInit){S.skInit=true;S.spt=(S.spt||0)+Math.floor(S.level/5)}
+function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,time:0,shield:0},S.inv);S.week=Object.assign(fresh().week,S.week);S.work=Object.assign(fresh().work,S.work);{const gq=S.quests.find(q=>q.id==='gym');if(!gq)S.quests.unshift({id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false});else gq.p=true}S.sk=Object.assign(fresh().sk,S.sk);if(!S.skInit){S.skInit=true;S.spt=(S.spt||0)+Math.floor(S.level/5)}
  if(!S.wq){S.wq=true;S.quests=S.quests.filter(q=>q.id!=='q2')}if(!S.wat||S.wat.day!==S.day)S.wat={day:S.day,ml:0,log:[],done:false};
  if(!S.q2){S.q2=true;[{id:'sleep',n:'Dormir antes das 23h (foto do relógio ou do resumo de sono)',d:'C',a:'vit',p:true,done:false},{id:'food',n:'Refeição saudável (foto do prato)',d:'D',a:'vit',p:true,done:false},{id:'soda',n:'Dia sem refrigerante',d:'D',a:'vit',p:false,done:false}].forEach(q=>{if(!S.quests.some(x=>x.id===q.id))S.quests.push(q)})}
  {const lim=addDays(S.day,-7);for(const k in S.meals)if(k<lim)delete S.meals[k];for(const k in S.meals)S.meals[k].forEach(m=>m.busy=false)}aiStat();
@@ -1037,7 +1040,7 @@ try{navigator.storage?.persist?.()}catch(e){}
 $('bkcopy').onclick=async()=>{const t=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
  try{await navigator.clipboard.writeText(t);sys('Backup copiado. Cole em algum lugar seguro.')}catch(e){$('bkin').value=t;$('bkin').select();sys('Não consegui copiar sozinho. O backup está no campo abaixo: selecione e copie.')}};
 $('bkload').onclick=()=>{try{const st=JSON.parse(decodeURIComponent(escape(atob($('bkin').value.trim()))));if(st.v!==1)throw 0;
- S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,shield:0},S.inv);weekCheck();applyDiff();$('bkin').value='';rollover();save();sys('Backup restaurado.')}catch(e){sys('Backup inválido. Confira se colou o texto inteiro.','[ ERRO ]',true)}};
+ S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,time:0,shield:0},S.inv);weekCheck();applyDiff();$('bkin').value='';rollover();save();sys('Backup restaurado.')}catch(e){sys('Backup inválido. Confira se colou o texto inteiro.','[ ERRO ]',true)}};
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const up=()=>r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()});setInterval(up,30*60e3)}).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;const go=()=>{if($('camv').classList.contains('on')){setTimeout(go,3000);return}rl=true;location.reload()};go()})}
