@@ -327,6 +327,11 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
       </div>
       <div id="wpeso" hidden><div class="add" style="grid-template-columns:minmax(0,1fr) auto;margin-top:0"><input id="wkg" type="number" min="30" max="250" step="0.5" placeholder="Seu peso (kg)" aria-label="Seu peso em kg"><button class="btn" id="wkgok">Calcular meta</button></div></div>
     </div>
+    <div class="water" id="crea">
+      <div class="qh"><b>Creatina</b><span class="wv" id="creav" style="font-size:18px"></span></div>
+      <p class="qsub" id="creatxt" style="margin:4px 0 8px"></p>
+      <div class="prow"><button class="btn" id="creago">Tomei a creatina</button><button class="ghost" id="creaund">Desfazer</button></div>
+    </div>
     <p class="qsub" id="difftxt" style="margin-top:12px"></p>
     <p class="warn" id="dwarn">Aviso: falhar na missão diária resulta em penalidade: perda de XP, da sequência e envio à Zona de Penalidade.</p>
     <button class="btn claim" id="claim" disabled>Receber recompensa</button>
@@ -569,7 +574,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 23';
+const VER='21/12 · 24';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -626,7 +631,8 @@ const ACH=[
  ['jr7','Escritor','7 registros no diário',s=>Object.keys(s.jr).length>=7],
  ['surv','Sobrevivente','Saia da Zona de Penalidade',s=>s.pqSurv>=1],
  ['em10','Pronto para tudo','Conclua 10 missões de emergência',s=>s.emerg>=10],
- ['cls','Nova classe','Escolha uma classe',s=>!!s.cls]];
+ ['cls','Nova classe','Escolha uma classe',s=>!!s.cls],
+ ['crea30','Constância','30 dias seguidos de creatina',s=>(s.creaS||0)>=30]];
 const BOSS=['Cavaleiro de Ferro','Rei dos Goblins','Aranha de Pedra','Lobo da Névoa','Golem de Cristal','Serpente das Sombras','Orc Berserker','Lich do Abismo'];
 const dayNum=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(new Date(y,m-1,d).getTime()/864e5)};
 const RK=['E','D','C','B','A','S'],rIdx=r=>RK.indexOf(r);
@@ -651,7 +657,7 @@ const TITLES=[
 ];
 const fresh=()=>({v:1,name:'',level:1,xp:0,total:0,points:0,stats:{for:10,agi:10,vit:10,int:10,per:10},
  day:today(),claimed:false,streak:0,best:0,dailyDone:0,qDone:0,title:'desp',penalty:'',proofDaily:true,lastFis:0,fisN:0,
- gold:0,lock:false,mir:{user:true,environment:false},prank:'E',exam:null,raid:null,raidWins:0,mst:null,retros:[],ltrain:'',lstudy:'',dtrain:'',dstudy:'',rit:null,wake:'06:30',ritS:0,ritLast:'',slp:null,sleeps:[],voice:true,aip:true,eqi:[],eqs:{arma:'',armadura:'',acess:''},portal:null,proll:'',evals:{},evrem:'',inst:null,instFail:0,exams:[],aim:'',theme:'sistema',sk:{folego:0,foco:0,ganancia:0,resist:0,sorte:0},spt:0,skInit:false,cls:'',jobReady:false,clsPick:'',shadows:[],jr:{},pomo:null,pd:{},pomoTot:0,subj:[],books:[],wsum:[],ach:{},bosses:0,emerg:0,pqSurv:0,gymTot:0,wstreak:0,q2:false,meals:{},peso:0,wat:{day:'',ml:0,log:[],done:false},work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,time:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,g:0,cleared:false,boss:''},
+ gold:0,lock:false,crea:{day:'',t:0},creaS:0,creaLast:'',creaTot:0,mir:{user:true,environment:false},prank:'E',exam:null,raid:null,raidWins:0,mst:null,retros:[],ltrain:'',lstudy:'',dtrain:'',dstudy:'',rit:null,wake:'06:30',ritS:0,ritLast:'',slp:null,sleeps:[],voice:true,aip:true,eqi:[],eqs:{arma:'',armadura:'',acess:''},portal:null,proll:'',evals:{},evrem:'',inst:null,instFail:0,exams:[],aim:'',theme:'sistema',sk:{folego:0,foco:0,ganancia:0,resist:0,sorte:0},spt:0,skInit:false,cls:'',jobReady:false,clsPick:'',shadows:[],jr:{},pomo:null,pd:{},pomoTot:0,subj:[],books:[],wsum:[],ach:{},bosses:0,emerg:0,pqSurv:0,gymTot:0,wstreak:0,q2:false,meals:{},peso:0,wat:{day:'',ml:0,log:[],done:false},work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,time:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,g:0,cleared:false,boss:''},
  rewards:[],
  daily:[{id:'a',n:'Flexões',b:20,t:20,u:'rep',s:1,c:0},{id:'b',n:'Barra fixa',b:5,t:5,u:'rep',s:1,c:0},{id:'c',n:'Agachamentos',b:30,t:30,u:'rep',s:5,c:0},{id:'d',n:'Corrida',b:2,t:2,u:'km',s:0.5,c:0}],
  quests:[{id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false},{id:'q1',n:'Estudar 30 min',d:'C',a:'int',p:true,done:false},{id:'q3',n:'Ler 10 páginas',d:'D',a:'per',p:true,done:false}],
@@ -786,6 +792,9 @@ function renderX(){
  $('pqw').hidden=!pqActive();if(S.pq)$('pqtxt').textContent=S.pq.txt;
  const su=S.sur&&!S.sur.done&&!S.sur.fail&&S.sur.day===S.day;$('surw').hidden=!su;if(su)$('surtxt').textContent=S.sur.n;
  $('sndon').checked=!!S.sound;
+ {const ok=creaOk(),st=ok||S.creaLast===addDays(S.day,-1)?(S.creaS||0):0;$('crea').classList.toggle('ok',ok);$('creav').textContent=st?`${st} ${st===1?'dia':'dias'} seguidos`:'';
+  $('creatxt').textContent=ok?`Tomada hoje às ${new Date(S.crea.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} ✓ · total ${S.creaTot||0} doses`:'Ainda não tomou hoje. Constância é o que faz efeito. +10 XP.';
+  $('creago').disabled=ok;$('creago').textContent=ok?'Creatina tomada ✓':'Tomei a creatina';$('creaund').disabled=!ok}
  // diária enxuta
  {const cl=S.claimed;['dintro','dwarn','difftxt'].forEach(i=>$(i).hidden=cl);$('dlist').hidden=cl;$('water').hidden=cl&&wOk();if(wOk())$('wtxt').hidden=true;else $('wtxt').hidden=false;
   const Rt=ritState(),late=nowMin()>=12*60;$('ritl').hidden=Rt.fin||late;$('ritw').style.marginBottom=Rt.fin||late?'10px':'18px'}
@@ -803,6 +812,7 @@ function renderX(){
   if(!S.claimed){const pd=S.daily.filter(d=>d.c<d.t);if(pd.length)go('Exercícios da diária',`faltam ${pd.length}`,'#dlist','hot');
    if(!S.peso)go('Informe seu peso','meta de água','#water');else if(!wOk())go('Água',`faltam ${fL(wGoal()-(S.wat.day===S.day?S.wat.ml:0))}`,'#water','hot');
    if(!pd.length&&wOk()&&!fisDue())go('Receber recompensa da diária','pronto','#claim','go')}
+  if(!creaOk())go('Creatina','não tomada','#crea');
   {const w=S.week,rq=w.req||3,g=w.g||0,gq=S.quests.find(q=>q.id==='gym');if(g<rq&&!(gq&&gq.done)){const dl=7-((new Date().getDay()+6)%7);go('Treino semanal',`${g}/${rq} · ${dl}d restantes`,'#gymw',rq-g>=dl?'hot':'')}}
   S.quests.filter(q=>(q.ai||q.rev)&&!q.done).forEach(q=>go(q.ai?'Missão do Sistema':'Revisão de prova',q.n.slice(0,24),'quests'));
   if(S.week&&!S.week.cleared&&S.week.d>=5&&(S.week.g||0)>=(S.week.req||3)&&S.week.q>=10&&S.week.f>=1)go('Chefe da dungeon','pronto para lutar','quests','go');
@@ -1361,6 +1371,12 @@ function tutorial(){S.tut=true;save();const T=[
  ['daily','Regra final: neste Sistema, tudo é conquistado.\nSubir de rank exige exame. Ficar parado faz você enfraquecer.\nBoa caçada.']];
  T.forEach(([t,b],i)=>sys(b,`[ TUTORIAL · ${i+1}/${T.length} ]`,false,t))}
 $('tutgo').onclick=()=>tutorial();
+
+/* ---------- creatina ---------- */
+const creaOk=()=>S.crea&&S.crea.day===S.day;
+$('creago').onclick=()=>{if(creaOk())return;S.creaS=S.creaLast===addDays(S.day,-1)?(S.creaS||0)+1:1;S.crea={day:S.day,t:Date.now(),pS:S.creaLast};S.creaLast=S.day;S.creaTot=(S.creaTot||0)+1;
+ log('Creatina tomada');gain(10,'Creatina');save();fx('Creatina ✓');snd('ding')};
+$('creaund').onclick=()=>{if(!creaOk())return;S.creaLast=S.crea.pS||'';S.creaS=Math.max(0,(S.creaS||1)-1);S.creaTot=Math.max(0,(S.creaTot||1)-1);S.crea={day:'',t:0};S.xp=Math.max(0,S.xp-10);S.total-=10;log('Creatina desfeita');save()};
 
 /* ---------- sombras ---------- */
 function shadowCheck(src,name,st){if(st<30||S.shadows.some(x=>x.src===src))return;
