@@ -102,7 +102,7 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
 .row .nm small{color:var(--mute)}
 .ctr{display:flex;align-items:center;gap:6px;flex:none}
 .ctr button{width:44px;height:44px;border:1px solid #1f4a85;border-radius:6px;font-size:20px}
-.ctr .v{min-width:64px;text-align:center;font:700 18px Rajdhani,sans-serif}
+.ctr .v{min-width:76px;white-space:nowrap;height:44px;text-align:center;font:700 18px Rajdhani,sans-serif;border:1px dashed #2d8cff!important;border-radius:6px;padding:0 4px}.ctr .v:disabled{border-style:solid!important;border-color:var(--ok)!important;color:var(--ok);cursor:default}
 .done .nm b{color:var(--ok)}
 .chk{width:44px;height:44px;border:1px solid var(--glow);border-radius:6px;flex:none;font-size:20px}
 .chk.on{background:var(--glow);color:#03060e}
@@ -197,7 +197,7 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
   </section>
   <section class="tab on win" id="t-daily">
     <div class="qh"><h2>Missão diária</h2><span class="cd" id="cd">--:--:--</span></div>
-    <p class="qsub">Preparação para se tornar forte. Complete tudo antes da meia-noite.</p>
+    <p class="qsub">Preparação para se tornar forte. Complete tudo antes da meia-noite. Cada exercício exige foto; toque no placar pra concluir direto.</p>
     <div id="dlist"></div>
     <p class="qsub" id="difftxt" style="margin-top:12px"></p>
     <p class="warn">Aviso: falhar na missão diária resulta em penalidade: perda de XP, da sequência e envio à Zona de Penalidade.</p>
@@ -266,8 +266,7 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Som</h2>
     <label class="tg"><input type="checkbox" id="sndon"> Efeitos sonoros do Sistema</label>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Regras de prova</h2>
-    <p class="qsub">Com a regra ligada, a câmera do próprio app abre na hora de concluir e a recompensa só vem com a foto tirada ali, ao vivo. Fotos da galeria não são aceitas. Nas missões, toque em "foto" pra ligar ou desligar.</p>
-    <label class="tg"><input type="checkbox" id="pdaily"> Exigir foto pra receber a missão diária</label>
+    <p class="qsub">As provas são sempre tiradas ao vivo pela câmera do app; fotos da galeria não são aceitas. Cada exercício da missão diária, o treino semanal, a zona de penalidade e as emergências exigem foto sempre. Nas suas missões, toque em "foto" pra ligar ou desligar.</p>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Configurar missão diária</h2>
     <p class="qsub">Estas são as metas base. O Sistema multiplica conforme o rank: E ×1 · D ×1,25 · C ×1,5 · B ×1,75 · A ×2 · S ×2,5.</p>
     <div class="set" id="setd"></div>
@@ -453,13 +452,12 @@ function render(){
  $('stats').innerHTML=Object.keys(ATTR).map(k=>`<div class="st"><div><small>${ATTR[k]}</small><b>${S.stats[k]}</b></div>${S.points?`<button class="plus" data-p="${k}" aria-label="Aumentar ${ATTR[k]}">+</button>`:''}</div>`).join('');
  $('pts').hidden=!S.points;$('pts').textContent=`Pontos disponíveis: ${S.points}`;
  // diária
- $('dlist').innerHTML=S.daily.map(d=>{const ok=d.c>=d.t;return `<div class="row ${ok?'done':''}"><div class="nm"><b>${esc(d.n)}${ok?' ✓':''}</b><small>Meta: ${num(d.t)} ${esc(d.u)}</small></div><div class="ctr"><button data-m="${d.id}" aria-label="Diminuir">−</button><span class="v">${num(d.c)} / ${num(d.t)}</span><button data-a="${d.id}" aria-label="Aumentar">+</button></div></div>`}).join('');
+ $('dlist').innerHTML=S.daily.map(d=>{const ok=d.c>=d.t;return `<div class="row ${ok?'done':''}"><div class="nm"><b>${esc(d.n)}${ok?' ✓':''}</b><small>Meta: ${num(d.t)} ${esc(d.u)}${ok?' · prova enviada':' · foto ao concluir'}</small></div><div class="ctr"><button data-m="${d.id}" aria-label="Diminuir">−</button><button class="v" data-full="${d.id}" aria-label="Concluir ${esc(d.n)} com foto" ${ok?'disabled':''}>${num(d.c)} / ${num(d.t)}</button><button data-a="${d.id}" aria-label="Aumentar">+</button></div></div>`}).join('');
  const all=S.daily.every(d=>d.c>=d.t);
  const fd=fisDue();$('fisb').hidden=!fd||!S.name;
  $('fistxt').textContent=S.fisN?`Já se passaram 7 dias. Tire uma foto do seu físico pra registrar a semana ${S.fisN+1}. Recompensa: +50 XP · Vitalidade +1. A recompensa da missão diária fica bloqueada até você registrar.`:`O Sistema precisa do registro inicial do seu físico. Tire uma foto de corpo (espelho ou câmera frontal). Recompensa: +50 XP · Vitalidade +1. A recompensa da missão diária fica bloqueada até você registrar.`;
  $('fisnext').textContent=fd?'Atualização pendente: registre na aba Diária.':`${S.fisN} ${S.fisN===1?'registro':'registros'} · próxima atualização em ${new Date(S.lastFis+WEEK).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})}`;
- $('claim').disabled=!all||S.claimed||fd;$('claim').textContent=S.claimed?'Missão diária concluída ✓':all&&fd?'Registre o físico primeiro':all?(S.proofDaily?'Tirar foto e receber recompensa':'Receber recompensa'):'Complete todas as metas';
- $('pdaily').checked=!!S.proofDaily;
+ $('claim').disabled=!all||S.claimed||fd;$('claim').textContent=S.claimed?'Missão diária concluída ✓':all&&fd?'Registre o físico primeiro':all?'Receber recompensa':'Complete todas as metas (cada uma com foto)';
  // missões
  $('qlist').innerHTML=S.quests.length?S.quests.map(q=>`<div class="row ${q.done?'done':''}"><button class="chk ${q.done?'on':''}" data-q="${q.id}" aria-label="Concluir ${esc(q.n)}">${q.done?'✓':''}</button><div class="nm"><b>${esc(q.n)}</b><small><span class="diff" style="color:${DCOL[q.d]}">${q.d}</span>${DXP[q.d]} XP · ${ATTR[q.a]}</small></div>${q.id==='gym'?'<span class="pf on" style="display:inline-flex;align-items:center">semanal</span>':`<button class="pf ${q.p?'on':''}" data-pf="${q.id}" aria-label="Exigir foto em ${esc(q.n)}">foto</button><button class="del" data-x="${q.id}" aria-label="Remover ${esc(q.n)}">✕</button>`}</div>`).join(''):'<p class="qsub">Nenhuma missão. Adicione uma abaixo.</p>';
  // perfil
@@ -511,8 +509,12 @@ function renderX(){
 document.body.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!loaded)return;
  if(b.dataset.p&&S.points>0){S.stats[b.dataset.p]++;S.points--;save()}
- else if(b.dataset.a||b.dataset.m){const d=S.daily.find(x=>x.id===(b.dataset.a||b.dataset.m));if(!d||S.claimed)return;
-  d.c=Math.max(0,Math.min(d.t,+(d.c+(b.dataset.a?d.s:-d.s)).toFixed(2)));save()}
+ else if(b.dataset.a||b.dataset.m||b.dataset.full){const d=S.daily.find(x=>x.id===(b.dataset.a||b.dataset.m||b.dataset.full));if(!d||S.claimed)return;
+  if(b.dataset.m){if(d.c>=d.t)d.pv=false;d.c=Math.max(0,+(d.c-d.s).toFixed(2));save();return}
+  if(d.c>=d.t)return;
+  const nx=b.dataset.full?d.t:Math.min(d.t,+(d.c+d.s).toFixed(2));
+  if(nx<d.t){d.c=nx;save();return}
+  proof(d.n,()=>{d.c=d.t;d.pv=true;fx(d.n+' ✓');save()},{title:'[ PROVA ] ',cancel:`Prova não enviada. ${d.n} continua incompleto.`})}
  else if(b.dataset.q){const q=S.quests.find(x=>x.id===b.dataset.q);if(!q)return;
   if(!q.done){const fin=pr=>{if(q.done)return;q.done=true;S.qDone++;S.week.q++;let bx='';
    if(q.id==='gym'){const w=S.week;w.g=(w.g||0)+1;(w.gd=w.gd||[]).push(S.day);const rq=w.req||3;
@@ -537,7 +539,7 @@ document.body.addEventListener('click',e=>{
 });
 $('claim').onclick=()=>{if(S.claimed||!S.daily.every(d=>d.c>=d.t))return;
  if(fisDue()){sys('Registre a atualização de físico antes de receber a recompensa.','[ SISTEMA ]',true);return}
- if(S.proofDaily)proof('Missão diária',claimDo);else claimDo(false)};
+ claimDo(false)};
 function claimDo(pr){if(S.claimed)return;
  S.claimed=true;S.dailyDone++;S.streak++;S.best=Math.max(S.best,S.streak);S.hist[S.day]='ok';S.week.d++;
  S.daily.forEach(d=>{const o=S.tot[d.n]||(S.tot[d.n]={v:0,u:d.u});o.v=+(o.v+d.t).toFixed(1);o.u=d.u});
@@ -552,7 +554,6 @@ $('saved').onclick=()=>{S.daily.forEach(d=>{const n=$('sn-'+d.id).value.trim(),t
  if(n)d.n=n;if(t>0){d.b=t;d.s=t>=20?5:t>=5?1:0.5}if(u)d.u=u});applyDiff();
  document.activeElement.blur();save();sys('Missão diária atualizada.')};
 $('savenm').onclick=()=>{const n=$('nm').value.trim();if(n){S.name=n;save()}};
-$('pdaily').onchange=()=>{S.proofDaily=$('pdaily').checked;save()};
 $('wkon').onchange=()=>{S.work.on=$('wkon').checked;save()};
 $('wksave').onclick=()=>{const f=Math.round(+$('wkf').value),t=Math.round(+$('wkt').value);if(!(f>=0&&t<=24&&t>f)){sys('Horário inválido: a saída precisa ser depois da entrada.','[ ERRO ]',true);return}S.work.from=f;S.work.to=t;save();sys(`Horário de trabalho salvo: ${f}h às ${t}h.`)};
 $('gymgo').onclick=()=>{const b=document.querySelector('[data-q="gym"]');if(b)b.click()};
