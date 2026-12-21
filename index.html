@@ -167,6 +167,13 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--in);bo
 #pqw{border-color:var(--red);box-shadow:0 0 28px rgba(255,77,109,.5);background:linear-gradient(180deg,rgba(70,10,24,.9),rgba(30,4,12,.94))}#pqw h3{color:var(--red)}
 #surw{border-color:var(--gold);box-shadow:0 0 24px rgba(255,207,90,.4)}#surw h3{color:var(--gold)}
 .big{font:700 24px Rajdhani,sans-serif}
+#pendw h3{color:var(--glow)}
+.pend{list-style:none;margin:8px 0 0;padding:0}
+.pend button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 4px;min-height:44px;border-top:1px solid var(--b2);font-size:15px}
+.pend button span:last-child{color:var(--mute);font-size:14px;flex:none}
+.pend button.hot span:first-child{color:var(--red)}.pend button.go span:first-child{color:var(--gold)}
+.pend button::after{content:'›';color:var(--glow);font-size:22px;line-height:1;margin-left:4px}
+.dsum{color:var(--ok);font-size:14px;padding:8px 0;border-top:1px solid var(--b2)}
 #examw{border-color:var(--gold);box-shadow:0 0 26px rgba(255,207,90,.4)}#examw h3{color:var(--gold)}
 #sleepw{border-color:#7a8cff;box-shadow:0 0 26px rgba(122,140,255,.4)}#sleepw h3{color:#b8c4ff}
 .raid .bar{height:16px;margin:8px 0 4px}.raid .bar i{background:linear-gradient(90deg,#8a1028,#ff4d6d);box-shadow:0 0 12px #ff4d6d}
@@ -258,6 +265,10 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
     <p class="qsub" style="color:#ffb3c0">Enquanto não concluir: XP pela metade e loja bloqueada. Se falhar, você perde 1 nível.</p>
     <button class="btn" id="pqgo" style="width:100%;background:linear-gradient(180deg,#c8233f,#8a1028);border-color:var(--red)">Concluir com foto</button>
   </section>
+  <section class="win alertw" id="pendw" hidden>
+    <div class="qh"><h3 class="r">[ STATUS DO DIA ]</h3><span class="cd" id="pendn"></span></div>
+    <ul class="pend" id="pendl"></ul>
+  </section>
   <section class="win alertw" id="sleepw" hidden>
     <h3 class="r">[ MODO SONO ]</h3>
     <p class="big" id="sleept" style="margin:6px 0 2px"></p>
@@ -303,7 +314,7 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
       <div class="rit" id="ritl"></div>
     </div>
     <div class="qh"><h2>Missão diária</h2><span class="cd" id="cd">--:--:--</span></div>
-    <p class="qsub">Preparação para se tornar forte. Complete tudo antes da meia-noite. Faça cada exercício e envie a foto como prova.</p>
+    <p class="qsub" id="dintro">Preparação para se tornar forte. Complete tudo antes da meia-noite. Faça cada exercício e envie a foto como prova.</p>
     <div id="dlist"></div>
     <div class="water" id="water">
       <div class="qh"><b>Hidratação</b><span class="wv" id="wv"></span></div>
@@ -316,11 +327,11 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
       <div id="wpeso" hidden><div class="add" style="grid-template-columns:minmax(0,1fr) auto;margin-top:0"><input id="wkg" type="number" min="30" max="250" step="0.5" placeholder="Seu peso (kg)" aria-label="Seu peso em kg"><button class="btn" id="wkgok">Calcular meta</button></div></div>
     </div>
     <p class="qsub" id="difftxt" style="margin-top:12px"></p>
-    <p class="warn">Aviso: falhar na missão diária resulta em penalidade: perda de XP, da sequência e envio à Zona de Penalidade.</p>
+    <p class="warn" id="dwarn">Aviso: falhar na missão diária resulta em penalidade: perda de XP, da sequência e envio à Zona de Penalidade.</p>
     <button class="btn claim" id="claim" disabled>Receber recompensa</button>
     <div class="qh" style="margin-top:26px"><h2>Alimentação de hoje</h2><span class="cd" id="mcount"></span></div>
     <p class="qsub">Registre cada refeição com foto e descrição. A IA avalia se fez bem pro seu objetivo. Registro: +10 XP. Refeição aprovada: +15 XP e +5 ouro.</p>
-    <div class="mform">
+    <div class="mform" id="mform">
       <select id="mtipo" aria-label="Tipo de refeição"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Ceia</option><option>Outro</option></select>
       <textarea id="mdesc" maxlength="300" placeholder="O que você comeu? Ex.: arroz, feijão, frango grelhado e salada" aria-label="Descrição da refeição" style="min-height:70px;margin-top:8px"></textarea>
       <button class="btn" id="mgo" style="width:100%;margin-top:8px">Tirar foto e registrar</button>
@@ -464,7 +475,7 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
     <div class="set" id="setd"></div>
     <button class="btn" id="saved" style="margin-top:12px">Salvar missão diária</button>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Jogador</h2>
-    <div class="set"><input id="nm" maxlength="30" aria-label="Seu nome"><button class="ghost" id="savenm">Renomear</button><div class="add" style="grid-template-columns:minmax(0,1fr) auto;margin-top:0"><input id="pkg" type="number" min="30" max="250" step="0.5" aria-label="Peso em kg" placeholder="Peso (kg)"><button class="ghost" id="pkgok">Salvar peso</button></div><button class="ghost" id="avchg">Trocar foto do jogador (pode ser da galeria)</button></div>
+    <div class="set"><input id="nm" maxlength="30" aria-label="Seu nome"><button class="ghost" id="savenm">Renomear</button><div class="add" style="grid-template-columns:minmax(0,1fr) auto;margin-top:0"><input id="pkg" type="number" min="30" max="250" step="0.5" aria-label="Peso em kg" placeholder="Peso (kg)"><button class="ghost" id="pkgok">Salvar peso</button></div><button class="ghost" id="tutgo">Rever tutorial do Sistema</button><button class="ghost" id="avchg">Trocar foto do jogador (pode ser da galeria)</button></div>
     <p class="qsub" style="margin-top:18px">Versão do app: <b id="ver"></b></p>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Backup</h2>
     <p class="qsub">Seus dados ficam só neste aparelho. Copie o backup de vez em quando e guarde num lugar seguro (notas, WhatsApp pra você mesmo).</p>
@@ -556,7 +567,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 20';
+const VER='21/12 · 21';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -648,7 +659,7 @@ let S=fresh(),tab='daily',loaded=false;
 
 /* ---------- mensagens do Sistema ---------- */
 const queue=[];
-function sys(body,title='[ SISTEMA ]',bad=false){queue.push({body,title,bad});if(queue.length===1)showMsg()}
+function sys(body,title='[ SISTEMA ]',bad=false,tb){queue.push({body,title,bad,tb});if(queue.length===1)showMsg()}
 let ac=null;
 function snd(k){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
  const N={ding:[[880,0,.12],[1320,.09,.22]],lvup:[[523,0,.16],[659,.13,.16],[784,.26,.16],[1047,.39,.5],[1568,.39,.5]],coin:[[1250,0,.07],[1660,.07,.16]],fail:[[260,0,.28],[180,.22,.45]],alert:[[740,0,.1],[740,.18,.1],[988,.36,.2]]}[k]||[];
@@ -679,6 +690,7 @@ function weekCheck(){const w=weekId();if(S.week.id===w)return;
  S.week={id:w,d:0,q:0,f:0,g:0,gd:[],req:o.id?3:Math.min(3,left),cleared:false,boss:BOSS[Math.floor(Math.random()*BOSS.length)]};
  if(msg)S.penalty=(S.penalty?S.penalty+'\n\n':'')+msg}
 function showMsg(){const m=queue[0];if(!m){$('modal').classList.remove('on');return}
+ if(m.tb&&m.tb!==tab){const nb=document.querySelector(`nav button[data-t="${m.tb}"]`);if(nb)nb.click()}
  $('mt').textContent=m.title;$('mb').textContent=m.body;$('modal').classList.toggle('bad',m.bad);$('modal').classList.add('on');$('mok').focus();if(m.title!=='[ LEVEL UP ]')snd(m.bad?'fail':'ding');speak(m.title.replace(/[\[\]]/g,'').trim()+'. '+m.body.split('\n')[0])}
 function speak(t){if(!S.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.05;u.pitch=.75;const v=speechSynthesis.getVoices().find(x=>/pt(-|_)BR/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 $('mok').onclick=()=>{queue.shift();showMsg()};
@@ -742,7 +754,7 @@ function render(){
  $('stats').innerHTML=Object.keys(ATTR).map(k=>`<div class="st"><div><small>${ATTR[k]}</small><b>${S.stats[k]}</b></div>${S.points?`<button class="plus" data-p="${k}" aria-label="Aumentar ${ATTR[k]}">+</button>`:''}</div>`).join('');
  $('pts').hidden=!S.points;$('pts').textContent=`Pontos disponíveis: ${S.points}`;
  // diária
- $('dlist').innerHTML=S.daily.map(d=>{const ok=d.c>=d.t;return `<div class="row ${ok?'done':''}"><div class="nm"><b>${esc(d.n)}${ok?' ✓':''}</b><span class="qty">${num(d.t)} ${esc(d.u)}</span></div>${ok?'<span class="okp">Prova enviada</span>':`<button class="mini sendp" data-full="${d.id}" aria-label="Enviar foto de ${esc(d.n)}">Enviar foto</button>`}</div>`}).join('');
+ {const dn=S.daily.filter(d=>d.c>=d.t);$('dlist').innerHTML=S.daily.filter(d=>d.c<d.t).map(d=>{const ok=false;return `<div class="row ${ok?'done':''}"><div class="nm"><b>${esc(d.n)}${ok?' ✓':''}</b><span class="qty">${num(d.t)} ${esc(d.u)}</span></div>${ok?'<span class="okp">Prova enviada</span>':`<button class="mini sendp" data-full="${d.id}" aria-label="Enviar foto de ${esc(d.n)}">Enviar foto</button>`}</div>`}).join('')+(dn.length?`<div class="dsum">✓ Concluídos: ${dn.map(d=>`${esc(d.n)} (${num(d.t)} ${esc(d.u)})`).join(' · ')}</div>`:'')}
  const all=S.daily.every(d=>d.c>=d.t);
  const fd=fisDue();$('fisb').hidden=!fd||!S.name;
  $('fistxt').textContent=S.fisN?`Já se passaram 7 dias. Tire uma foto do seu físico pra registrar a semana ${S.fisN+1}. Recompensa: +50 XP · Vitalidade +1. A recompensa da missão diária fica bloqueada até você registrar.`:`O Sistema precisa do registro inicial do seu físico. Tire uma foto de corpo (espelho ou câmera frontal). Recompensa: +50 XP · Vitalidade +1. A recompensa da missão diária fica bloqueada até você registrar.`;
@@ -772,6 +784,34 @@ function renderX(){
  $('pqw').hidden=!pqActive();if(S.pq)$('pqtxt').textContent=S.pq.txt;
  const su=S.sur&&!S.sur.done&&!S.sur.fail&&S.sur.day===S.day;$('surw').hidden=!su;if(su)$('surtxt').textContent=S.sur.n;
  $('sndon').checked=!!S.sound;
+ // diária enxuta
+ {const cl=S.claimed;['dintro','dwarn','difftxt'].forEach(i=>$(i).hidden=cl);$('dlist').hidden=cl;$('water').hidden=cl&&wOk();if(wOk())$('wtxt').hidden=true;else $('wtxt').hidden=false;
+  const Rt=ritState(),late=nowMin()>=12*60;$('ritl').hidden=Rt.fin||late;$('ritw').style.marginBottom=Rt.fin||late?'10px':'18px'}
+ // status do dia
+ {const P=[],go=(n,v,t,cls)=>P.push({n,v,t,cls}),hr=new Date().getHours();
+  if(S.name){
+  if(pqActive())go('Zona de Penalidade','obrigatória','#pqw','hot');
+  if(S.sur&&!S.sur.done&&!S.sur.fail&&S.sur.day===S.day)go('Missão de emergência',S.sur.n.slice(0,22),'#surw','hot');
+  if(S.slp)go('Modo sono ativo','toque em Acordei','#sleepw','go');
+  if(examOpen())go(`Exame de promoção: Rank ${nextR()}`,'disponível','#examw','go');
+  if(S.portal&&!S.portal.start)go('Portal detectado','aceite hoje','#portw','go');
+  if(S.portal&&S.portal.start&&!S.portal.done.includes(S.day))go('Portal: registrar hoje',`dia ${S.portal.done.length+1}/${S.portal.days}`,'#portw','hot');
+  if(fisDue())go('Atualização de físico','pendente','#fisb','hot');
+  {const Rt=ritState();if(!Rt.fin&&hr<12)go('Ritual matinal',`${Rt.done.length}/${RIT.length}`,'#ritw')}
+  if(!S.claimed){const pd=S.daily.filter(d=>d.c<d.t);if(pd.length)go('Exercícios da diária',`faltam ${pd.length}`,'#dlist','hot');
+   if(!S.peso)go('Informe seu peso','meta de água','#water');else if(!wOk())go('Água',`faltam ${fL(wGoal()-(S.wat.day===S.day?S.wat.ml:0))}`,'#water','hot');
+   if(!pd.length&&wOk()&&!fisDue())go('Receber recompensa da diária','pronto','#claim','go')}
+  {const w=S.week,rq=w.req||3,g=w.g||0,gq=S.quests.find(q=>q.id==='gym');if(g<rq&&!(gq&&gq.done)){const dl=7-((new Date().getDay()+6)%7);go('Treino semanal',`${g}/${rq} · ${dl}d restantes`,'#gymw',rq-g>=dl?'hot':'')}}
+  S.quests.filter(q=>(q.ai||q.rev)&&!q.done).forEach(q=>go(q.ai?'Missão do Sistema':'Revisão de prova',q.n.slice(0,24),'quests'));
+  if(S.week&&!S.week.cleared&&S.week.d>=5&&(S.week.g||0)>=(S.week.req||3)&&S.week.q>=10&&S.week.f>=1)go('Chefe da dungeon','pronto para lutar','quests','go');
+  if(!(S.meals[S.day]||[]).length&&hr>=13)go('Registrar refeições','nenhuma hoje','#mform');
+  if(!S.slp&&hr>=21)go('Hora de dormir','toque em Vou dormir','#sleepgo');
+  if(!(S.evals||{})[mKey()])go('Avaliação de Caçador','deste mês','log');
+  if(S.points)go('Pontos de atributo',`${S.points} para distribuir`,'#status','go');
+  if(S.spt)go('Pontos de habilidade',`${S.spt} no Perfil`,'perfil','go');
+  if(S.jobReady&&!S.cls)go('Escolher classe','no Perfil','perfil','go');}
+  $('pendw').hidden=!S.name||tab!=='daily';$('pendn').textContent=P.length?`${P.length} pendente${P.length>1?'s':''}`:'';
+  $('pendl').innerHTML=P.length?P.map((x,i)=>`<li><button class="${x.cls||''}" data-pg="${x.t}"><span>${esc(x.n)}</span><span>${esc(x.v)}</span></button></li>`).join(''):'<li class="dsum" style="border:0">Tudo em dia ✓ Nada pendente agora.</li>'}
  // exame
  {const op=examOpen()&&!!S.name;$('examw').hidden=!op;if(op){const e=examState(),R=EXR[e.r],pdn=(S.pd||{})[S.day]||0;$('examt').textContent=`[ EXAME DE PROMOÇÃO · RANK ${e.r} ]`;
   const row=(ok,n,btn)=>`<div class="row ${ok?'done':''}"><div class="nm"><b>${n}${ok?' ✓':''}</b></div>${btn||''}</div>`;
@@ -923,6 +963,7 @@ document.body.addEventListener('click',e=>{
   if(k==='p'){document.querySelector('nav button[data-t="quests"]').click();setTimeout(()=>$('psub').scrollIntoView({block:'center'}),100);return}
   if(k==='f')proof(`Exame: ${R.f} flexões`,()=>{e.f=true;save()},{hint:`${R.f} flexões seguidas`,title:'[ EXAME ] '});
   if(k==='k')proof(`Exame: corrida de ${R.k} km`,()=>{e.k=true;save()},{hint:`corrida de ${R.k} km`,km:R.k,title:'[ EXAME ] '})}
+ else if(b.dataset.pg){const t=b.dataset.pg;if(!t.startsWith('#')){const nb=document.querySelector(`nav button[data-t="${t}"]`);if(nb)nb.click();return}const el=document.querySelector(t);if(el&&!el.hidden){el.scrollIntoView({behavior:'smooth',block:'center'});el.animate&&el.animate([{outline:'2px solid var(--gold)'},{outline:'2px solid transparent'}],{duration:1400})}}
  else if(b.dataset.wd){const d=+b.dataset.wd,a=S.work.days;S.work.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d);save()}
  else if(b.dataset.rx){S.rewards=S.rewards.filter(r=>r.id!==b.dataset.rx);save()}
  else if(b.dataset.x){S.quests=S.quests.filter(x=>x.id!==b.dataset.x);save()}
@@ -1070,7 +1111,7 @@ $('avin').onchange=async()=>{const f=$('avin').files[0];if(!f)return;
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
   const first=$('gate').classList.contains('on');
   await tx('readwrite',s=>s.put({id:'avatar',t:Date.now(),blob}),'meta');setAv(blob);$('gate').classList.remove('on');
-  if(first){log('Identidade registrada');save();sys('Identidade do Jogador registrada.')}
+  if(first){log('Identidade registrada');save();sys('Identidade do Jogador registrada.');if(!S.tut)setTimeout(tutorial,300)}
  }catch(e){sys('Não consegui usar essa foto. Tente outra.','[ ERRO ]',true)}};
 
 /* ---------- água ---------- */
@@ -1297,6 +1338,19 @@ $('bfin').onchange=async()=>{const f=$('bfin').files[0];if(!f)return;try{const d
  for(const st of ['provas','fisico','meta']){for(const r of (d.idb&&d.idb[st])||[]){if(typeof r.blob==='string'&&r.blob.startsWith('data:')){const b=await fetch(r.blob).then(x=>x.blob()).catch(()=>null);if(b)await tx('readwrite',s=>s.put(Object.assign({},r,{blob:b})),st)}else if(!r.blob)await tx('readwrite',s=>s.put(r),st).catch(()=>{})}}
  localStorage.setItem('sistema_v1',JSON.stringify(d.S));location.reload()}catch(e){sys('Arquivo de backup inválido.','[ ERRO ]',true)}};
 
+/* ---------- tutorial ---------- */
+function tutorial(){S.tut=true;save();const T=[
+ ['daily','Bem-vindo ao Sistema, Jogador.\nNo topo da aba Diária fica o STATUS DO DIA: tudo o que falta hoje. Toque em um item para ir direto até ele.'],
+ ['daily','MISSÃO DIÁRIA: faça cada exercício e envie a foto como prova. Bata a meta de água. Só então receba a recompensa.\nFalhar = perda de XP e Zona de Penalidade.'],
+ ['daily','Também ficam aqui: o ritual matinal (até as 12h), o treino semanal (3 por semana), a alimentação com análise da IA e o modo sono.'],
+ ['quests','MISSÕES: chefe do mês, dungeon semanal, seus hábitos, a missão do Sistema, a sala de estudo, a biblioteca e as provas da faculdade.'],
+ ['loja','LOJA: o ouro que você conquista compra itens, temas e as recompensas que você mesmo criar. Itens novos liberam com o rank.'],
+ ['perfil','PERFIL: tema, classe (nível 20), equipamentos, habilidades, sombras, conquistas, títulos e as configurações: IA, notificações, horários e backup.'],
+ ['log','REGISTRO: estatísticas, retrospectiva do mês, avaliação mensal, diário do caçador, provas fotográficas e histórico.'],
+ ['daily','Regra final: neste Sistema, tudo é conquistado.\nSubir de rank exige exame. Ficar parado faz você enfraquecer.\nBoa caçada.']];
+ T.forEach(([t,b],i)=>sys(b,`[ TUTORIAL · ${i+1}/${T.length} ]`,false,t))}
+$('tutgo').onclick=()=>tutorial();
+
 /* ---------- sombras ---------- */
 function shadowCheck(src,name,st){if(st<30||S.shadows.some(x=>x.src===src))return;
  const n=SHN[S.shadows.length%SHN.length];S.shadows.push({src,n,from:name,t:S.day});log(`Sombra extraída: ${n} (${name})`);
@@ -1359,7 +1413,7 @@ function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assig
  raidCheck(S.day);
  applyTheme();weekCheck();applyDiff();loaded=true;rollover();save();awaken();checkAvatar();fisGallery();setTimeout(lockCheck,600);exQuests();S.eqs=Object.assign({arma:'',armadura:'',acess:''},S.eqs);S.evals=S.evals||{};
  if(S.inst&&Date.now()>=S.inst.end){}else if(S.inst){S.inst=null;S.instFail=1}
- setTimeout(()=>{if(S.instFail)instFailShow();aiMission();if(S.name&&!(S.evals||{})[mKey()]&&S.evrem!==mKey()){S.evrem=mKey();sys('Nova Avaliação de Caçador disponível este mês.\nVeja na aba Registro.','[ AVALIAÇÃO DE CAÇADOR ]');save()}},1500)}
+ setTimeout(()=>{if(S.instFail)instFailShow();if(S.name&&!S.tut&&!$('gate').classList.contains('on'))tutorial();aiMission();if(S.name&&!(S.evals||{})[mKey()]&&S.evrem!==mKey()){S.evrem=mKey();sys('Nova Avaliação de Caçador disponível este mês.\nVeja na aba Registro.','[ AVALIAÇÃO DE CAÇADOR ]');save()}},1500)}
 let saved=null;try{const l=localStorage.getItem('sistema_v1');if(l)saved=JSON.parse(l)}catch(e){}
 $('sync').textContent='salvo neste aparelho';
 boot(saved);
