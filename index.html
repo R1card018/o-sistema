@@ -34,9 +34,11 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
 
 <style>
 #status{margin-top:8px}
-.top{display:flex;gap:16px;align-items:center}
-.lv{text-align:center;flex:none;width:96px}
-.lv b{display:block;font:700 56px/1 Rajdhani,sans-serif;color:var(--glow);text-shadow:0 0 18px rgba(88,200,255,.8)}
+.top{display:flex;gap:12px;align-items:center}
+.lv{text-align:center;flex:none;width:64px}
+.av{width:76px;height:76px;border-radius:50%;border:2px solid var(--glow);overflow:hidden;flex:none;padding:0;box-shadow:0 0 16px rgba(88,200,255,.5);background:#050d1e}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.lv b{display:block;font:700 46px/1 Rajdhani,sans-serif;color:var(--glow);text-shadow:0 0 18px rgba(88,200,255,.8)}
 .lv span{font:600 15px Rajdhani,sans-serif;color:var(--mute)}
 .who h1{font-size:34px}
 .who p{margin:2px 0;color:var(--mute);font-size:14px}
@@ -55,6 +57,7 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
 <div class="wrap">
   <section class="win" id="status" aria-label="Janela de status">
     <div class="top">
+      <button class="av" id="avbtn" aria-label="Trocar foto do jogador"><img id="avimg" alt=""></button>
       <div class="lv"><span>NÍVEL</span><b id="lv">1</b></div>
       <div class="who">
         <h1 id="pname">Jogador</h1>
@@ -113,12 +116,22 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
 #vid{width:100%;max-height:70vh;object-fit:contain;border:1px solid var(--line);border-radius:4px;background:#000}
 .cbar{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:420px}
 .shot{width:72px;height:72px;border-radius:50%;border:4px solid var(--glow);background:rgba(88,200,255,.25);box-shadow:0 0 18px var(--glow)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.cmp figure{margin:0}.cmp img{width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--line);border-radius:4px;display:block}
+.cmp figcaption{font-size:13px;color:var(--mute);text-align:center;margin-top:4px}
+#gate{position:fixed;inset:0;background:rgba(0,4,12,.96);display:none;align-items:center;justify-content:center;padding:20px;z-index:13}
+#gate.on{display:flex}#gate .win{max-width:420px;text-align:center}#gate h3{color:var(--glow);font-size:22px;margin-bottom:10px}
 #viewer{position:fixed;inset:0;background:rgba(0,4,12,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px;z-index:11}
 #viewer.on{display:flex}
 #viewer img{max-width:100%;max-height:75vh;border:1px solid var(--line);border-radius:4px}
 .set .line{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
 </style>
 <div class="wrap" style="padding-top:0">
+  <section class="win" id="fisb" hidden style="border-color:var(--gold);box-shadow:0 0 24px rgba(255,207,90,.35);margin-bottom:12px">
+    <h3 class="r" style="color:var(--gold);font-size:22px">[ ATUALIZAÇÃO DE FÍSICO ]</h3>
+    <p id="fistxt"></p>
+    <button class="btn" id="fisgo">Abrir câmera</button>
+  </section>
   <section class="win" id="penal" hidden>
     <h3>[ PENALIDADE ]</h3>
     <p id="penaltxt"></p>
@@ -147,6 +160,10 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
   </section>
 
   <section class="tab win" id="t-perfil">
+    <h2 class="r" style="font-size:26px;color:var(--glow)">Evolução do físico</h2>
+    <p class="qsub" id="fisnext"></p>
+    <div class="cmp" id="fiscmp"></div>
+    <div class="gal" id="fisgal"></div>
     <h2 class="r" style="font-size:26px;color:var(--glow)">Títulos</h2>
     <p class="qsub">Toque para equipar. Títulos bloqueados aparecem apagados.</p>
     <div class="titles" id="titles"></div>
@@ -157,7 +174,7 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
     <div class="set" id="setd"></div>
     <button class="btn" id="saved" style="margin-top:12px">Salvar missão diária</button>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Jogador</h2>
-    <div class="set"><input id="nm" maxlength="30" aria-label="Seu nome"><button class="ghost" id="savenm">Renomear</button></div>
+    <div class="set"><input id="nm" maxlength="30" aria-label="Seu nome"><button class="ghost" id="savenm">Renomear</button><button class="ghost" id="avchg">Trocar foto do jogador (pode ser da galeria)</button></div>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Backup</h2>
     <p class="qsub">Seus dados ficam só neste aparelho. Copie o backup de vez em quando e guarde num lugar seguro (notas, WhatsApp pra você mesmo).</p>
     <div class="set">
@@ -198,6 +215,8 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
   <button data-t="perfil">Perfil</button>
   <button data-t="log">Registro</button>
 </nav>
+<input type="file" id="avin" accept="image/*" hidden>
+<div id="gate" role="dialog" aria-modal="true"><div class="win"><h3 class="r">[ SISTEMA ]</h3><p>O Sistema precisa registrar a identidade do Jogador.<br>Escolha uma foto sua para continuar.</p><button class="btn" id="gatebtn">Escolher foto</button></div></div>
 <div id="camv" role="dialog" aria-modal="true" aria-label="Câmera de prova"><p class="r" id="camt" style="font-size:20px;color:var(--glow);margin:0">[ PROVA ]</p><video id="vid" playsinline autoplay muted></video><div class="cbar"><button class="ghost" id="ccancel">Cancelar</button><button class="shot" id="cshot" aria-label="Tirar foto"></button><button class="ghost" id="cflip">Virar</button></div></div>
 <div id="viewer" role="dialog" aria-modal="true"><img id="vimg" alt="Foto de prova"><p id="vcap" class="qsub" style="margin:0"></p><button class="btn" id="vclose">Fechar</button></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="win"><h3 id="mt">[ SISTEMA ]</h3><p id="mb"></p><button class="btn" id="mok">Confirmar</button></div></div>
@@ -227,7 +246,7 @@ const TITLES=[
  {id:'fer',n:'Punho de Ferro',d:'Força 30',ok:s=>s.stats.for>=30}
 ];
 const fresh=()=>({v:1,name:'',level:1,xp:0,total:0,points:0,stats:{for:10,agi:10,vit:10,int:10,per:10},
- day:today(),claimed:false,streak:0,best:0,dailyDone:0,qDone:0,title:'desp',penalty:'',proofDaily:true,
+ day:today(),claimed:false,streak:0,best:0,dailyDone:0,qDone:0,title:'desp',penalty:'',proofDaily:true,lastFis:0,fisN:0,
  daily:[{id:'a',n:'Flexões',t:20,u:'rep',s:1,c:0},{id:'b',n:'Barra fixa',t:5,u:'rep',s:1,c:0},{id:'c',n:'Agachamentos',t:30,u:'rep',s:5,c:0},{id:'d',n:'Corrida',t:2,u:'km',s:0.5,c:0}],
  quests:[{id:'q1',n:'Estudar 30 min',d:'C',a:'int',p:true,done:false},{id:'q2',n:'Beber 2 L de água',d:'E',a:'vit',p:false,done:false},{id:'q3',n:'Ler 10 páginas',d:'D',a:'per',p:true,done:false}],
  log:[]});
@@ -281,7 +300,10 @@ function render(){
  // diária
  $('dlist').innerHTML=S.daily.map(d=>{const ok=d.c>=d.t;return `<div class="row ${ok?'done':''}"><div class="nm"><b>${esc(d.n)}${ok?' ✓':''}</b><small>Meta: ${d.t} ${esc(d.u)}</small></div><div class="ctr"><button data-m="${d.id}" aria-label="Diminuir">−</button><span class="v">${+d.c.toFixed(1)} / ${d.t}</span><button data-a="${d.id}" aria-label="Aumentar">+</button></div></div>`}).join('');
  const all=S.daily.every(d=>d.c>=d.t);
- $('claim').disabled=!all||S.claimed;$('claim').textContent=S.claimed?'Missão diária concluída ✓':all?(S.proofDaily?'Tirar foto e receber recompensa':'Receber recompensa'):'Complete todas as metas';
+ const fd=fisDue();$('fisb').hidden=!fd||!S.name;
+ $('fistxt').textContent=S.fisN?`Já se passaram 7 dias. Tire uma foto do seu físico pra registrar a semana ${S.fisN+1}. Recompensa: +50 XP · Vitalidade +1. A recompensa da missão diária fica bloqueada até você registrar.`:`O Sistema precisa do registro inicial do seu físico. Tire uma foto de corpo (espelho ou câmera frontal). Recompensa: +50 XP · Vitalidade +1. A recompensa da missão diária fica bloqueada até você registrar.`;
+ $('fisnext').textContent=fd?'Atualização pendente: registre na aba Diária.':`${S.fisN} ${S.fisN===1?'registro':'registros'} · próxima atualização em ${new Date(S.lastFis+WEEK).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})}`;
+ $('claim').disabled=!all||S.claimed||fd;$('claim').textContent=S.claimed?'Missão diária concluída ✓':all&&fd?'Registre o físico primeiro':all?(S.proofDaily?'Tirar foto e receber recompensa':'Receber recompensa'):'Complete todas as metas';
  $('pdaily').checked=!!S.proofDaily;
  // missões
  $('qlist').innerHTML=S.quests.length?S.quests.map(q=>`<div class="row ${q.done?'done':''}"><button class="chk ${q.done?'on':''}" data-q="${q.id}" aria-label="Concluir ${esc(q.n)}">${q.done?'✓':''}</button><div class="nm"><b>${esc(q.n)}</b><small><span class="diff" style="color:${DCOL[q.d]}">${q.d}</span>${DXP[q.d]} XP · ${ATTR[q.a]}</small></div><button class="pf ${q.p?'on':''}" data-pf="${q.id}" aria-label="Exigir foto em ${esc(q.n)}">foto</button><button class="del" data-x="${q.id}" aria-label="Remover ${esc(q.n)}">✕</button></div>`).join(''):'<p class="qsub">Nenhuma missão. Adicione uma abaixo.</p>';
@@ -308,11 +330,13 @@ document.body.addEventListener('click',e=>{
   else{q.done=false;S.qDone--;S.xp=Math.max(0,S.xp-DXP[q.d]);S.total-=DXP[q.d];log(`Desfeito: ${q.n}`)}save()}
  else if(b.dataset.pf){const q=S.quests.find(x=>x.id===b.dataset.pf);if(q){q.p=!q.p;save()}}
  else if(b.dataset.g){showProof(b.dataset.g)}
+ else if(b.dataset.f){showProof(b.dataset.f,'fisico')}
  else if(b.dataset.x){S.quests=S.quests.filter(x=>x.id!==b.dataset.x);save()}
  else if(b.dataset.ti){S.title=b.dataset.ti;save()}
- else if(b.dataset.t){tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+tab));scrollTo(0,0);if(tab==='log')gallery()}
+ else if(b.dataset.t){tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+tab));scrollTo(0,0);if(tab==='log')gallery();if(tab==='perfil')fisGallery()}
 });
 $('claim').onclick=()=>{if(S.claimed||!S.daily.every(d=>d.c>=d.t))return;
+ if(fisDue()){sys('Registre a atualização de físico antes de receber a recompensa.','[ SISTEMA ]',true);return}
  if(S.proofDaily)proof('Missão diária',claimDo);else claimDo(false)};
 function claimDo(pr){if(S.claimed)return;
  S.claimed=true;S.dailyDone++;S.streak++;S.best=Math.max(S.best,S.streak);
@@ -330,19 +354,19 @@ $('pdaily').onchange=()=>{S.proofDaily=$('pdaily').checked;save()};
 $('penalok').onclick=()=>{S.penalty='';save()};
 
 /* ---------- provas com foto ---------- */
-const idb=new Promise((res,rej)=>{try{const r=indexedDB.open('sistema',1);r.onupgradeneeded=()=>r.result.createObjectStore('provas',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
-const tx=(mode,fn)=>idb.then(d=>new Promise((res,rej)=>{const t=d.transaction('provas',mode),s=t.objectStore('provas'),r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
+const idb=new Promise((res,rej)=>{try{const r=indexedDB.open('sistema',2);r.onupgradeneeded=()=>{const d=r.result;['provas','meta','fisico'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const tx=(mode,fn,st='provas')=>idb.then(d=>new Promise((res,rej)=>{const t=d.transaction(st,mode),s=t.objectStore(st),r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
 let pending=null,urls=[],stream=null,facing='environment';
 async function startCam(){stopCam();
  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1280}},audio:false});
  $('vid').srcObject=stream;await $('vid').play().catch(()=>{})}
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('vid').srcObject=null}
-async function proof(label,cb){
+async function proof(label,cb,o={}){
  if(!navigator.mediaDevices?.getUserMedia){sys('Este navegador não deixa o app usar a câmera. Abra pelo app instalado na Tela de Início ou pelo Safari.','[ ERRO ]',true);return}
- pending={label,cb};$('camt').textContent='[ PROVA ] '+label;$('camv').classList.add('on');
+ pending={label,cb,st:o.store||'provas',cancel:o.cancel||'Prova não enviada. A missão continua pendente.'};facing=o.facing||'environment';$('camt').textContent=(o.title||'[ PROVA ] ')+label;$('camv').classList.add('on');
  try{await startCam()}catch(e){closeCam();sys('Sem acesso à câmera, não dá pra registrar a prova.\nPermita a câmera pro app (Ajustes > Safari > Câmera) e tente de novo.','[ ERRO ]',true)}}
 function closeCam(){stopCam();$('camv').classList.remove('on');pending=null}
-$('ccancel').onclick=()=>{closeCam();sys('Prova não enviada. A missão continua pendente.','[ SISTEMA ]',true)};
+$('ccancel').onclick=()=>{const m=pending?.cancel||'Prova não enviada.';closeCam();sys(m,'[ SISTEMA ]',true)};
 $('cflip').onclick=()=>{facing=facing==='environment'?'user':'environment';startCam().catch(()=>{})};
 $('cshot').onclick=async()=>{const v=$('vid'),p=pending;if(!p||!v.videoWidth)return;
  try{const k=Math.min(1,900/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*k),hh=Math.round(v.videoHeight*k);
@@ -350,18 +374,50 @@ $('cshot').onclick=async()=>{const v=$('vid'),p=pending;if(!p||!v.videoWidth)ret
   const now=new Date(),fs=Math.max(14,Math.round(w/28)),txt=now.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+p.label;
   x.fillStyle='rgba(3,6,14,.72)';x.fillRect(0,hh-fs*2,w,fs*2);x.fillStyle='#58c8ff';x.font=`600 ${fs}px Rajdhani,sans-serif`;x.textBaseline='middle';x.fillText('[ SISTEMA ] '+txt,fs*.6,hh-fs,w-fs*1.2);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.72));
-  await tx('readwrite',s=>s.put({id:'p'+now.getTime(),t:now.getTime(),label:p.label,blob}));
-  p.cb(true);if(tab==='log')gallery();
+  await tx('readwrite',s=>s.put({id:'p'+now.getTime(),t:now.getTime(),label:p.label,blob}),p.st);
+  p.cb(true);if(tab==='log')gallery();if(p.st==='fisico')fisGallery();
  }catch(e){closeCam();sys('Não consegui salvar a foto. Tente de novo.','[ ERRO ]',true)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCam()});
 async function gallery(){try{const all=(await tx('readonly',s=>s.getAll()))||[];all.sort((a,b)=>b.t-a.t);
  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
  $('gal').innerHTML=all.length?all.map(p=>{const u=URL.createObjectURL(p.blob);urls.push(u);return `<button data-g="${p.id}" aria-label="Ver prova ${esc(p.label)}"><img src="${u}" alt=""></button>`}).join(''):'<p class="qsub">Nenhuma prova ainda.</p>';
  }catch(e){$('gal').innerHTML='<p class="qsub">Galeria indisponível neste navegador.</p>'}}
-async function showProof(id){const p=await tx('readonly',s=>s.get(id));if(!p)return;const u=URL.createObjectURL(p.blob);
+async function showProof(id,st='provas'){const p=await tx('readonly',s=>s.get(id),st);if(!p)return;const u=URL.createObjectURL(p.blob);
  $('vimg').src=u;$('vcap').textContent=new Date(p.t).toLocaleString('pt-BR')+' · '+p.label;$('viewer').classList.add('on');$('vclose').focus()}
 $('vclose').onclick=()=>{URL.revokeObjectURL($('vimg').src);$('vimg').removeAttribute('src');$('viewer').classList.remove('on')};
 tx('readwrite',s=>{const lim=Date.now()-60*864e5,r=s.openCursor();r.onsuccess=()=>{const c=r.result;if(c){if(c.value.t<lim)c.delete();c.continue()}};return null}).catch(()=>{});
+
+/* ---------- físico semanal ---------- */
+const WEEK=7*864e5;
+function fisDue(){return !S.lastFis||Date.now()-S.lastFis>=WEEK}
+$('fisgo').onclick=()=>proof('Físico · semana '+(S.fisN+1),()=>{
+ S.lastFis=Date.now();S.fisN++;S.stats.vit++;
+ sys(`Físico registrado (semana ${S.fisN}).\n+50 XP · Vitalidade +1\nPróxima atualização em 7 dias.`,'[ ATUALIZAÇÃO CONCLUÍDA ]');
+ gain(50,'Atualização de físico');save()},{store:'fisico',facing:'user',title:'[ FÍSICO ] ',cancel:'Atualização de físico não enviada. A recompensa da missão diária continua bloqueada.'});
+let furls=[];
+async function fisGallery(){try{const all=(await tx('readonly',s=>s.getAll(),'fisico'))||[];all.sort((a,b)=>a.t-b.t);
+ furls.forEach(u=>URL.revokeObjectURL(u));furls=[];const U=p=>{const u=URL.createObjectURL(p.blob);furls.push(u);return u};
+ const dt=p=>new Date(p.t).toLocaleDateString('pt-BR');
+ $('fiscmp').innerHTML=all.length>1?[all[0],all[all.length-1]].map((p,i)=>`<figure><img src="${U(p)}" alt="${i?'Físico mais recente':'Primeiro registro do físico'}"><figcaption>${i?'Agora':'Início'} · ${dt(p)}</figcaption></figure>`).join(''):'';
+ $('fisgal').innerHTML=all.length?all.slice().reverse().map(p=>`<button data-f="${p.id}" aria-label="Ver ${esc(p.label)}"><img src="${U(p)}" alt=""></button>`).join(''):'<p class="qsub">Nenhum registro ainda.</p>';
+ }catch(e){$('fisgal').innerHTML='<p class="qsub">Indisponível neste navegador.</p>'}}
+
+/* ---------- foto do jogador ---------- */
+let aurl='';
+function setAv(blob){if(aurl)URL.revokeObjectURL(aurl);aurl=URL.createObjectURL(blob);$('avimg').src=aurl}
+async function checkAvatar(){if(!S.name)return;let a=null;try{a=await tx('readonly',s=>s.get('avatar'),'meta')}catch(e){}
+ if(a)setAv(a.blob);else $('gate').classList.add('on')}
+const pickAv=()=>{$('avin').value='';$('avin').click()};
+$('gatebtn').onclick=pickAv;$('avbtn').onclick=pickAv;$('avchg').onclick=pickAv;
+$('avin').onchange=async()=>{const f=$('avin').files[0];if(!f)return;
+ try{const u=URL.createObjectURL(f),img=new Image();img.src=u;await img.decode();
+  const s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=320;
+  c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,320,320);URL.revokeObjectURL(u);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+  const first=$('gate').classList.contains('on');
+  await tx('readwrite',s=>s.put({id:'avatar',t:Date.now(),blob}),'meta');setAv(blob);$('gate').classList.remove('on');
+  if(first){log('Identidade registrada');save();sys('Identidade do Jogador registrada.')}
+ }catch(e){sys('Não consegui usar essa foto. Tente outra.','[ ERRO ]',true)}};
 
 /* ---------- relógio ---------- */
 setInterval(()=>{const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.floor((m-d)/1000);
@@ -377,11 +433,11 @@ function awaken(){
  $('mok').textContent='Aceitar';
  $('mok').onclick=()=>{const n=($('aw')?.value||'').trim();if(!n){$('aw').focus();return}
   S.name=n;log('Jogador despertado');$('mok').textContent='Confirmar';$('mok').onclick=()=>{queue.shift();showMsg()};
-  $('modal').classList.remove('on');save();sys(`Bem-vindo, ${n}.\nSua missão diária foi liberada.`)};
+  $('modal').classList.remove('on');save();sys(`Bem-vindo, ${n}.\nSua missão diária foi liberada.`);checkAvatar()};
 }
 
 /* ---------- carregar ---------- */
-function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);loaded=true;rollover();save();awaken()}
+function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);loaded=true;rollover();save();awaken();checkAvatar();fisGallery()}
 let saved=null;try{const l=localStorage.getItem('sistema_v1');if(l)saved=JSON.parse(l)}catch(e){}
 $('sync').textContent='salvo neste aparelho';
 boot(saved);
