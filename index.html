@@ -147,6 +147,7 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--in);bo
 .gal img{width:100%;height:100%;object-fit:cover;display:block}
 #camv{position:fixed;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));z-index:12}
 #camv.on{display:flex}
+#vid.mir{transform:scaleX(-1)}
 #vid{width:100%;max-height:70vh;object-fit:contain;border:1px solid var(--line);border-radius:4px;background:#000}
 .cbar{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:420px}
 .shot{width:72px;height:72px;border-radius:50%;border:4px solid var(--glow);background:rgba(var(--gr),.25);box-shadow:0 0 18px var(--glow)}
@@ -461,9 +462,7 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Horário de acordar</h2>
     <p class="qsub">Usado no ritual matinal: "Acordar no horário" vale até 30 min depois desse horário, e concluir o ritual até 1 hora depois dá bônus.</p>
     <div class="add" style="grid-template-columns:minmax(0,1fr) auto;margin-top:0"><input id="wakeT" type="time" aria-label="Horário de acordar"><button class="ghost" id="wakeS">Salvar</button></div>
-    <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Bloqueio de distrações</h2>
-    <p class="qsub">Mostra a tela de ACESSO NEGADO sempre que o Sistema abre ou volta pra frente enquanto a missão diária não estiver concluída. Use com a automação do app Atalhos.</p>
-    <label class="tg"><input type="checkbox" id="lockon"> Ativar tela de bloqueio</label>
+    <input type="checkbox" id="lockon" hidden>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Som</h2>
     <label class="tg"><input type="checkbox" id="sndon"> Efeitos sonoros do Sistema</label>
     <label class="tg"><input type="checkbox" id="voiceon"> Voz do Sistema (lê os avisos em voz alta)</label>
@@ -552,7 +551,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 </nav>
 <input type="file" id="avin" accept="image/*" hidden>
 <div id="gate" role="dialog" aria-modal="true"><div class="win"><h3 class="r">[ SISTEMA ]</h3><p>O Sistema precisa registrar a identidade do Jogador.<br>Escolha uma foto sua para continuar.</p><button class="btn" id="gatebtn">Escolher foto</button></div></div>
-<div id="camv" role="dialog" aria-modal="true" aria-label="Câmera de prova"><p class="r" id="camt" style="font-size:20px;color:var(--glow);margin:0">[ PROVA ]</p><video id="vid" playsinline autoplay muted></video><div class="cbar"><button class="ghost" id="ccancel">Cancelar</button><button class="shot" id="cshot" aria-label="Tirar foto"></button><button class="ghost" id="cflip">Virar</button></div></div>
+<div id="camv" role="dialog" aria-modal="true" aria-label="Câmera de prova"><p class="r" id="camt" style="font-size:20px;color:var(--glow);margin:0">[ PROVA ]</p><video id="vid" playsinline autoplay muted></video><div class="cbar"><button class="ghost" id="ccancel">Cancelar</button><button class="shot" id="cshot" aria-label="Tirar foto"></button><button class="ghost" id="cflip">Virar</button></div><button class="ghost" id="cmir" style="min-width:160px">Espelhar: não</button></div>
 <div id="viewer" role="dialog" aria-modal="true"><img id="vimg" alt="Foto de prova"><p id="vcap" class="qsub" style="margin:0"></p><button class="btn" id="vclose">Fechar</button></div>
 <div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockt"><div class="win">
   <h3 class="r" id="lockt">[ ACESSO NEGADO ]</h3>
@@ -570,7 +569,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 22';
+const VER='21/12 · 23';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -652,7 +651,7 @@ const TITLES=[
 ];
 const fresh=()=>({v:1,name:'',level:1,xp:0,total:0,points:0,stats:{for:10,agi:10,vit:10,int:10,per:10},
  day:today(),claimed:false,streak:0,best:0,dailyDone:0,qDone:0,title:'desp',penalty:'',proofDaily:true,lastFis:0,fisN:0,
- gold:0,lock:true,prank:'E',exam:null,raid:null,raidWins:0,mst:null,retros:[],ltrain:'',lstudy:'',dtrain:'',dstudy:'',rit:null,wake:'06:30',ritS:0,ritLast:'',slp:null,sleeps:[],voice:true,aip:true,eqi:[],eqs:{arma:'',armadura:'',acess:''},portal:null,proll:'',evals:{},evrem:'',inst:null,instFail:0,exams:[],aim:'',theme:'sistema',sk:{folego:0,foco:0,ganancia:0,resist:0,sorte:0},spt:0,skInit:false,cls:'',jobReady:false,clsPick:'',shadows:[],jr:{},pomo:null,pd:{},pomoTot:0,subj:[],books:[],wsum:[],ach:{},bosses:0,emerg:0,pqSurv:0,gymTot:0,wstreak:0,q2:false,meals:{},peso:0,wat:{day:'',ml:0,log:[],done:false},work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,time:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,g:0,cleared:false,boss:''},
+ gold:0,lock:false,mir:{user:true,environment:false},prank:'E',exam:null,raid:null,raidWins:0,mst:null,retros:[],ltrain:'',lstudy:'',dtrain:'',dstudy:'',rit:null,wake:'06:30',ritS:0,ritLast:'',slp:null,sleeps:[],voice:true,aip:true,eqi:[],eqs:{arma:'',armadura:'',acess:''},portal:null,proll:'',evals:{},evrem:'',inst:null,instFail:0,exams:[],aim:'',theme:'sistema',sk:{folego:0,foco:0,ganancia:0,resist:0,sorte:0},spt:0,skInit:false,cls:'',jobReady:false,clsPick:'',shadows:[],jr:{},pomo:null,pd:{},pomoTot:0,subj:[],books:[],wsum:[],ach:{},bosses:0,emerg:0,pqSurv:0,gymTot:0,wstreak:0,q2:false,meals:{},peso:0,wat:{day:'',ml:0,log:[],done:false},work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,time:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,g:0,cleared:false,boss:''},
  rewards:[],
  daily:[{id:'a',n:'Flexões',b:20,t:20,u:'rep',s:1,c:0},{id:'b',n:'Barra fixa',b:5,t:5,u:'rep',s:1,c:0},{id:'c',n:'Agachamentos',b:30,t:30,u:'rep',s:5,c:0},{id:'d',n:'Corrida',b:2,t:2,u:'km',s:0.5,c:0}],
  quests:[{id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false},{id:'q1',n:'Estudar 30 min',d:'C',a:'int',p:true,done:false},{id:'q3',n:'Ler 10 páginas',d:'D',a:'per',p:true,done:false}],
@@ -994,7 +993,7 @@ $('wkon').onchange=()=>{S.work.on=$('wkon').checked;save()};
 $('wksave').onclick=()=>{const f=Math.round(+$('wkf').value),t=Math.round(+$('wkt').value);if(!(f>=0&&t<=24&&t>f)){sys('Horário inválido: a saída precisa ser depois da entrada.','[ ERRO ]',true);return}S.work.from=f;S.work.to=t;save();sys(`Horário de trabalho salvo: ${f}h às ${t}h.`)};
 $('gymgo').onclick=()=>{const b=document.querySelector('[data-q="gym"]');if(b)b.click()};
 $('lockon').onchange=()=>{S.lock=$('lockon').checked;save()};
-function lockCheck(){if(!loaded||!S.name||!S.lock||$('camv').classList.contains('on')||$('gate').classList.contains('on'))return;
+function lockCheck(){return;if(!loaded||!S.name||!S.lock||$('camv').classList.contains('on')||$('gate').classList.contains('on'))return;
  const pend=[];S.daily.forEach(d=>{if(d.c<d.t)pend.push([d.n,`${num(d.c)} / ${num(d.t)} ${d.u}`])});if(!S.claimed&&!wOk())pend.push(['Água',S.peso?`${fL(S.wat.day===S.day?S.wat.ml:0)} / ${fL(wGoal())}`:'informe seu peso']);
  if(pqActive())pend.unshift(['Zona de Penalidade','pendente']);
  if(!S.claimed&&!pend.length)pend.push(['Receber a recompensa','falta tocar']);
@@ -1030,7 +1029,10 @@ const tx=(mode,fn,st='provas')=>idb.then(d=>new Promise((res,rej)=>{const t=d.tr
 let pending=null,urls=[],stream=null,facing='environment';
 async function startCam(){stopCam();
  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1280}},audio:false});
- $('vid').srcObject=stream;await $('vid').play().catch(()=>{})}
+ $('vid').srcObject=stream;await $('vid').play().catch(()=>{});mirUI()}
+const isMir=()=>!!(S.mir||{})[facing];
+function mirUI(){$('vid').classList.toggle('mir',isMir());$('cmir').textContent='Espelhar: '+(isMir()?'sim':'não')}
+$('cmir').onclick=()=>{S.mir=S.mir||{};S.mir[facing]=!S.mir[facing];mirUI();save()};
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('vid').srcObject=null}
 async function verifyProof(blob,label,hint,km){
  const prompt=`Você é o fiscal do app de hábitos "O Sistema". Tarefa: "${label}"${hint?` (${hint})`:''}. A imagem é a foto de prova que o usuário acabou de tirar com a câmera.
@@ -1047,7 +1049,7 @@ $('ccancel').onclick=()=>{const m=pending?.cancel||'Prova não enviada.';closeCa
 $('cflip').onclick=()=>{facing=facing==='environment'?'user':'environment';startCam().catch(()=>{})};
 $('cshot').onclick=async()=>{const v=$('vid'),p=pending;if(!p||!v.videoWidth)return;
  try{const k=Math.min(1,900/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*k),hh=Math.round(v.videoHeight*k);
-  const c=document.createElement('canvas');c.width=w;c.height=hh;const x=c.getContext('2d');x.drawImage(v,0,0,w,hh);closeCam();
+  const c=document.createElement('canvas');c.width=w;c.height=hh;const x=c.getContext('2d');if(isMir()){x.save();x.translate(w,0);x.scale(-1,1);x.drawImage(v,0,0,w,hh);x.restore()}else x.drawImage(v,0,0,w,hh);closeCam();
   const now=new Date(),fs=Math.max(14,Math.round(w/28)),txt=now.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+p.label;
   x.fillStyle='rgba(3,6,14,.72)';x.fillRect(0,hh-fs*2,w,fs*2);x.fillStyle='#58c8ff';x.font=`600 ${fs}px Rajdhani,sans-serif`;x.textBaseline='middle';x.fillText('[ SISTEMA ] '+txt,fs*.6,hh-fs,w-fs*1.2);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.72));
