@@ -487,6 +487,9 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
     <p class="qsub" style="margin-top:14px">Backup completo em arquivo, com todas as fotos. Salve no app Arquivos ou no iCloud Drive.</p>
     <div class="prow"><button class="btn" id="bfexp">Exportar arquivo</button><button class="ghost" id="bfimp">Importar arquivo</button></div>
     <input type="file" id="bfin" accept="application/json,.json" hidden>
+    <h2 class="r" style="font-size:26px;color:var(--red);margin-top:28px">Recomeçar do zero</h2>
+    <p class="qsub">Apaga todo o progresso deste aparelho: nível, missões, ouro, fotos, histórico e configurações do jogo. A chave da IA e o objetivo de alimentação são mantidos, e as notificações continuam ativas. Faça um backup antes, se quiser guardar algo.</p>
+    <button class="btn" id="resetgo" style="width:100%;background:linear-gradient(180deg,#c8233f,#8a1028);border-color:var(--red)">Resetar e começar do zero</button>
   </section>
 
   <section class="tab win log" id="t-log">
@@ -567,7 +570,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 21';
+const VER='21/12 · 22';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -1332,6 +1335,12 @@ $('bfexp').onclick=async()=>{try{$('bfexp').textContent='Preparando…';const id
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)
 }catch(e){$('bfexp').textContent='Exportar arquivo';sys('Não consegui gerar o arquivo de backup.','[ ERRO ]',true)}};
+$('resetgo').onclick=async()=>{
+ if(!confirm('Tem certeza? Todo o progresso deste aparelho será apagado. A chave da IA será mantida.'))return;
+ const w=prompt('Para confirmar, digite RESETAR');if((w||'').trim().toUpperCase()!=='RESETAR'){sys('Reset cancelado.','[ SISTEMA ]');return}
+ try{for(const st of ['provas','fisico','meta'])await tx('readwrite',s=>s.clear(),st)}catch(e){}
+ try{['sistema_v1','sistema_theme','sistema_aimodels'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+ loaded=false;location.reload()};
 $('bfimp').onclick=()=>{$('bfin').value='';$('bfin').click()};
 $('bfin').onchange=async()=>{const f=$('bfin').files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='o-sistema'||!d.S)throw 0;
  if(!confirm(`Restaurar o backup de ${new Date(d.date).toLocaleString('pt-BR')}? Isso substitui todos os dados atuais deste aparelho.`))return;
