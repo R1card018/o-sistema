@@ -446,7 +446,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 11';
+const VER='21/12 · 12';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -889,16 +889,32 @@ const aiKey=()=>{try{return localStorage.getItem(AIK)||''}catch(e){return ''}};
 const aiGoal=()=>{try{return localStorage.getItem(AIG)||''}catch(e){return ''}};
 const MODELS=['gemini-3.6-flash','gemini-3.5-flash','gemini-2.5-flash'];
 const b64blob=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(b)});
-async function gem(parts,json){const key=aiKey();if(!key)throw new Error('nokey');let last;
+const GB='https://generativelanguage.googleapis.com/v1beta/';
+function mkErr(kind,code,detail){const e=new Error(kind);e.code=code;e.detail=detail||'';return e}
+async function gfetch(url,opt){try{return await fetch(url,opt)}catch(x){throw mkErr('net',0,String(x&&x.message||x))}}
+async function listModels(key){let c=null;try{c=JSON.parse(localStorage.getItem('sistema_aimodels')||'null')}catch(e){}
+ if(c&&c.k===key.slice(-6)&&Date.now()-c.t<864e5&&c.m.length)return c.m;
+ const r=await gfetch(GB+'models?pageSize=200',{headers:{'x-goog-api-key':key}});const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw mkErr(r.status===429?'limit':(r.status===400||r.status===401||r.status===403)?'key':'api',r.status,j.error&&j.error.message);
+ const ver=n=>{const m=n.match(/(\d+(?:\.\d+)?)/);return m?+m[1]:0};
+ const m=(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>x.name.replace('models/',''))
+  .filter(n=>/flash/.test(n)&&!/image|tts|audio|live|embed|robotics|computer|exp|native/.test(n))
+  .sort((a,b)=>(/preview/.test(a)-/preview/.test(b))||(/lite/.test(a)-/lite/.test(b))||ver(b)-ver(a));
+ try{localStorage.setItem('sistema_aimodels',JSON.stringify({k:key.slice(-6),t:Date.now(),m}))}catch(e){}
+ return m}
+async function gem(parts,json){const key=aiKey();if(!key)throw mkErr('nokey');
  let saved='';try{saved=localStorage.getItem('sistema_aimodel')||''}catch(e){}
- const order=saved&&MODELS.includes(saved)?[saved].concat(MODELS.filter(x=>x!==saved)):MODELS;
- for(const m of order){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:json?{responseMimeType:'application/json',temperature:.4}:{temperature:.4}})});
-  if(r.status===404){last=new Error('model');continue}
-  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(r.status===429?'limit':(r.status===400||r.status===403)?'key':'api');e.detail=j.error&&j.error.message;throw e}
-  try{localStorage.setItem('sistema_aimodel',m)}catch(e){}
-  return ((j.candidates||[])[0]?.content?.parts||[]).map(x=>x.text||'').join('')}
- throw last||new Error('api')}
-const aiErr=e=>e.message==='nokey'?'Configure a chave da IA no Perfil pra analisar.':e.message==='key'?'Chave da IA inválida. Confira no Perfil.':e.message==='limit'?'Limite gratuito da IA atingido por agora. Tente mais tarde.':'Sem conexão com a IA. Tente de novo.';
+ let found=[];try{found=await listModels(key)}catch(e){if(e.message==='key'||e.message==='net')throw e}
+ const order=[...new Set([saved,...found,...MODELS].filter(Boolean))].slice(0,6);let last=null;
+ for(const m of order){const r=await gfetch(GB+`models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:json?{responseMimeType:'application/json',temperature:.4}:{temperature:.4}})});
+  const j=await r.json().catch(()=>({}));const msg=j.error&&j.error.message||'';
+  if(r.ok){try{localStorage.setItem('sistema_aimodel',m)}catch(e){}return ((j.candidates||[])[0]?.content?.parts||[]).map(x=>x.text||'').join('')}
+  if(r.status===429)throw mkErr('limit',429,msg);
+  if(/api key|API_KEY/i.test(msg)||r.status===401)throw mkErr('key',r.status,msg);
+  last=mkErr(r.status===403?'perm':'api',r.status,`${m}: ${msg}`)}
+ throw last||mkErr('api',0,'nenhum modelo disponível')}
+const aiErr=(e,full)=>{const k=e.message;const b=k==='nokey'?'Configure a chave da IA no Perfil pra analisar.':k==='key'?'Chave da IA inválida. Copie de novo pelo botão de copiar.':k==='limit'?'Limite gratuito da IA atingido por agora. Tente mais tarde.':k==='net'?'Sem internet ou conexão bloqueada.':k==='perm'?'A conta Google não liberou a API pra essa chave.':'A IA não respondeu.';
+ return full&&(e.code||e.detail)?`${b} [${e.code||'-'}] ${String(e.detail).slice(0,160)}`:b};
 async function analyze(m){const ph=await tx('readonly',s=>s.get(m.ph)).catch(()=>null);if(!ph){m.err='Foto não encontrada.';save();return}
  m.busy=true;m.err='';mealRender();
  const prompt=`Você é um nutricionista esportivo, direto e gentil. Analise a refeição da foto (${m.tipo}). Descrição do usuário: "${m.desc||'sem descrição'}". ${S.peso?`Peso: ${S.peso} kg.`:''} Objetivo: ${aiGoal()||'saúde geral e bom desempenho nos treinos'}. Rotina: treina academia 3 ou mais vezes por semana.
@@ -910,7 +926,7 @@ Responda só com JSON neste formato: {"veredito":"bom"|"ok"|"ruim"|"invalido","n
   m.busy=false;
   if(!m.rw&&m.ai.v==='bom'){m.rw=1;addGold(5);gain(15,'Refeição aprovada')}
   sys(`${m.tipo}: ${m.ai.v==='bom'?'aprovada':m.ai.v==='ok'?'razoável':m.ai.v==='ruim'?'precisa melhorar':'não identificada'} (nota ${m.ai.n}/10)\n${m.ai.r}${m.ai.s?'\n\nDica: '+m.ai.s:''}${m.rw===1&&m.ai.v==='bom'?'\n\n+15 XP · +5 ouro':''}`,'[ ANÁLISE DA IA ]',m.ai.v==='ruim')}
- catch(e){m.busy=false;m.err=aiErr(e)}
+ catch(e){m.busy=false;m.err=aiErr(e,true)}
  save()}
 $('mgo').onclick=()=>{const tipo=$('mtipo').value,desc=$('mdesc').value.trim();
  proof('Refeição: '+tipo,(ok,ph)=>{if(!ph)return;const m={id:uid(),t:Date.now(),tipo,desc,ph:ph.id,ai:null,err:''};(S.meals[S.day]=S.meals[S.day]||[]).push(m);$('mdesc').value='';
@@ -926,7 +942,7 @@ async function mealRender(){const L=S.meals[S.day]||[];$('mcount').textContent=L
   ${a?`<p><span class="vd ${VC[a.v]}">${VN[a.v]} · ${a.n}/10</span>${esc(a.r)}</p><details><summary>Ver análise</summary>${a.pos.length?`<p style="color:var(--ok)">Pontos bons:</p><ul>${a.pos.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${a.at.length?`<p style="color:var(--gold)">Atenção:</p><ul>${a.at.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${a.s?`<p>Dica: ${esc(a.s)}</p>`:''}${a.k?`<p><small>Estimativa aproximada: ~${a.k} kcal · ~${a.pr} g de proteína</small></p>`:''}</details>`:m.busy?'<p class="qsub" style="margin:4px 0">Analisando…</p>':`<p class="qsub" style="margin:4px 0">${esc(m.err||'Sem análise.')}</p><button class="mini" data-ma="${m.id}">Analisar com IA</button>`}
  </div></div>`}).join('')}
 $('aisave').onclick=()=>{try{const k=$('aikey').value.trim();if(k)localStorage.setItem(AIK,k);localStorage.setItem(AIG,$('aigoal').value.trim())}catch(e){}$('aikey').value='';aiStat();sys('Configuração da IA salva.','[ IA ]')};
-$('aitest').onclick=async()=>{$('aistat').textContent='Testando…';try{const t=await gem([{text:'Responda apenas: ok'}],false);$('aistat').textContent='Conexão funcionando ✓'}catch(e){$('aistat').textContent=aiErr(e)}};
+$('aitest').onclick=async()=>{$('aistat').textContent='Testando…';try{localStorage.removeItem('sistema_aimodels')}catch(e){}try{await gem([{text:'Responda apenas: ok'}],false);let m='';try{m=localStorage.getItem('sistema_aimodel')||''}catch(e){}$('aistat').textContent='Conexão funcionando ✓ ('+m+')'}catch(e){$('aistat').textContent=aiErr(e,true)}};
 function aiStat(){$('aistat').textContent=aiKey()?'Chave configurada ✓':'Nenhuma chave configurada.';if(document.activeElement!==$('aigoal'))$('aigoal').value=aiGoal()}
 
 /* ---------- sombras ---------- */
