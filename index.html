@@ -245,6 +245,12 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
       </div>
       <button class="ghost" id="ntest">Testar notificação neste aparelho</button>
     </div>
+    <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Horário de trabalho</h2>
+    <p class="qsub">Nesse horário, as missões de emergência são só tarefas discretas, que dá pra fazer no trabalho.</p>
+    <label class="tg"><input type="checkbox" id="wkon"> Considerar meu horário de trabalho</label>
+    <div class="titles" id="wkdays"></div>
+    <div class="set" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><label class="qsub" style="margin:0">Entrada<input id="wkf" type="number" min="0" max="23" step="1"></label><label class="qsub" style="margin:0">Saída<input id="wkt" type="number" min="1" max="24" step="1"></label></div>
+    <button class="ghost" id="wksave" style="margin-top:10px;width:100%">Salvar horário</button>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Som</h2>
     <label class="tg"><input type="checkbox" id="sndon"> Efeitos sonoros do Sistema</label>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Regras de prova</h2>
@@ -328,6 +334,9 @@ const stepR=(v,s)=>Math.max(s,Math.round(v/s)*s);
 const num=v=>String(+(+v).toFixed(1)).replace('.',',');
 const ITEMS={scroll:{n:'Pergaminho de XP',d:'Use para ganhar 100 XP.',c:150},stone:{n:'Pedra de Atributo',d:'Use para ganhar 1 ponto de atributo.',c:250},shield:{n:'Escudo do Monarca',d:'Absorve a próxima penalidade sozinho. Máximo 2.',c:400}};
 const SURP=['20 polichinelos','Prancha de 1 minuto','30 abdominais','15 flexões','10 minutos de alongamento','Arrumar o quarto','Organizar a mesa de estudos','Ler 5 páginas','Caminhar 10 minutos','Beber um copo de água','Revisar 10 minutos de matéria','40 agachamentos'];
+const SURPW=['Beber 2 copos de água (foto da garrafa ou copo)','Alongar pescoço e ombros por 2 minutos','Subir pela escada em vez do elevador','Organizar sua mesa de trabalho','Anotar as 3 prioridades do resto do dia','Caminhar 5 minutos no intervalo','Comer uma fruta no lanche','Ficar 30 minutos com a postura correta','Ler 5 páginas ou um artigo no intervalo','Responder uma pendência que você vinha adiando','Limpar a caixa de entrada por 10 minutos','Fazer 1 minuto de respiração lenta'];
+const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const atWork=d=>{const w=S.work;if(!w||!w.on)return false;const hr=d.getHours()+d.getMinutes()/60;return w.days.includes(d.getDay())&&hr>=w.from&&hr<w.to};
 const BOSS=['Cavaleiro de Ferro','Rei dos Goblins','Aranha de Pedra','Lobo da Névoa','Golem de Cristal','Serpente das Sombras','Orc Berserker','Lich do Abismo'];
 const dayNum=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(new Date(y,m-1,d).getTime()/864e5)};
 const need=l=>100+(l-1)*50;
@@ -347,7 +356,7 @@ const TITLES=[
 ];
 const fresh=()=>({v:1,name:'',level:1,xp:0,total:0,points:0,stats:{for:10,agi:10,vit:10,int:10,per:10},
  day:today(),claimed:false,streak:0,best:0,dailyDone:0,qDone:0,title:'desp',penalty:'',proofDaily:true,lastFis:0,fisN:0,
- gold:0,inv:{scroll:0,stone:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,cleared:false,boss:''},
+ gold:0,work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,cleared:false,boss:''},
  rewards:[{id:'r1',n:'1 hora de videogame',c:300},{id:'r2',n:'Episódio de série',c:150},{id:'r3',n:'Lanche favorito',c:400}],
  daily:[{id:'a',n:'Flexões',b:20,t:20,u:'rep',s:1,c:0},{id:'b',n:'Barra fixa',b:5,t:5,u:'rep',s:1,c:0},{id:'c',n:'Agachamentos',b:30,t:30,u:'rep',s:5,c:0},{id:'d',n:'Corrida',b:2,t:2,u:'km',s:0.5,c:0}],
  quests:[{id:'q1',n:'Estudar 30 min',d:'C',a:'int',p:true,done:false},{id:'q2',n:'Beber 2 L de água',d:'E',a:'vit',p:false,done:false},{id:'q3',n:'Ler 10 páginas',d:'D',a:'per',p:true,done:false}],
@@ -450,6 +459,8 @@ function renderX(){
  $('pqw').hidden=!pqActive();if(S.pq)$('pqtxt').textContent=S.pq.txt;
  const su=S.sur&&!S.sur.done&&!S.sur.fail&&S.sur.day===S.day;$('surw').hidden=!su;if(su)$('surtxt').textContent=S.sur.n;
  $('sndon').checked=!!S.sound;
+ const W=S.work;$('wkon').checked=W.on;$('wkdays').innerHTML=[1,2,3,4,5,6,0].map(d=>`<button data-wd="${d}" class="${W.days.includes(d)?'on':''}">${WD[d]}</button>`).join('');
+ if(document.activeElement!==$('wkf'))$('wkf').value=W.from;if(document.activeElement!==$('wkt'))$('wkt').value=W.to;
  const w=S.week,O=[['Missão diária concluída',w.d,5],['Missões concluídas',w.q,10],['Atualização de físico',w.f,1]];
  $('dname').textContent=w.cleared?`Chefe derrotado: ${w.boss}. Nova dungeon na segunda-feira.`:`Chefe da semana: ${w.boss}. Cumpra os objetivos pra liberar a luta. Recompensa: 300 XP, 200 ouro e um item.`;
  $('dobj').innerHTML=O.map(([n,v,m])=>`<div class="obj"><div><span>${n}</span><span>${Math.min(v,m)} / ${m}</span></div><div class="bar"><i style="width:${Math.min(100,v/m*100)}%"></i></div></div>`).join('');
@@ -487,6 +498,7 @@ document.body.addEventListener('click',e=>{
  else if(b.dataset.use){const k=b.dataset.use;if(!S.inv[k])return;S.inv[k]--;log('Usou '+ITEMS[k].n);
   if(k==='scroll'){gain(100,'Pergaminho de XP',true)}else{S.points++;sys('+1 ponto de atributo. Distribua na janela de status.')}save()}
  else if(b.dataset.rd){const x=S.rewards.find(r=>r.id===b.dataset.rd);if(!x||pqActive()||S.gold<x.c)return;S.gold-=x.c;snd('coin');log(`Resgatou: ${x.n} (−${x.c} ouro)`);sys(`Recompensa liberada: ${x.n}.\nAproveite, você mereceu.`,'[ RECOMPENSA ]');save()}
+ else if(b.dataset.wd){const d=+b.dataset.wd,a=S.work.days;S.work.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d);save()}
  else if(b.dataset.rx){S.rewards=S.rewards.filter(r=>r.id!==b.dataset.rx);save()}
  else if(b.dataset.x){S.quests=S.quests.filter(x=>x.id!==b.dataset.x);save()}
  else if(b.dataset.ti){S.title=b.dataset.ti;save()}
@@ -510,6 +522,8 @@ $('saved').onclick=()=>{S.daily.forEach(d=>{const n=$('sn-'+d.id).value.trim(),t
  document.activeElement.blur();save();sys('Missão diária atualizada.')};
 $('savenm').onclick=()=>{const n=$('nm').value.trim();if(n){S.name=n;save()}};
 $('pdaily').onchange=()=>{S.proofDaily=$('pdaily').checked;save()};
+$('wkon').onchange=()=>{S.work.on=$('wkon').checked;save()};
+$('wksave').onclick=()=>{const f=Math.round(+$('wkf').value),t=Math.round(+$('wkt').value);if(!(f>=0&&t<=24&&t>f)){sys('Horário inválido: a saída precisa ser depois da entrada.','[ ERRO ]',true);return}S.work.from=f;S.work.to=t;save();sys(`Horário de trabalho salvo: ${f}h às ${t}h.`)};
 $('sndon').onchange=()=>{S.sound=$('sndon').checked;save();snd('ding')};
 $('addr').onsubmit=e=>{e.preventDefault();const n=$('rn').value.trim(),c=Math.max(10,Math.round(+$('rc').value||0));if(!n)return;S.rewards.push({id:uid(),n,c});$('rn').value='';save()};
 $('dboss').onclick=()=>{const w=S.week;if(w.cleared||!(w.d>=5&&w.q>=10&&w.f>=1))return;w.cleared=true;
@@ -518,7 +532,7 @@ $('pqgo').onclick=()=>{if(!pqActive())return;proof('Zona de Penalidade',()=>{S.p
 $('surgo').onclick=()=>{const s=S.sur;if(!s||s.done||s.fail)return;proof(s.n,()=>{if(s.fail)return;s.done=true;addGold(40);const it=drop(.3);
  sys(`Missão de emergência concluída: ${s.n}\n+60 XP · +40 ouro${it?'\nItem obtido: '+it:''}`,'[ MISSÃO CONCLUÍDA ]');gain(60,'Emergência: '+s.n);save()},{title:'[ EMERGÊNCIA ] ',cancel:'Prova não enviada. O tempo continua correndo.'})};
 function surTick(){if(!loaded||!S.name)return;const now=Date.now(),hr=new Date().getHours();
- if(S.sroll!==S.day&&hr>=9&&hr<20){S.sroll=S.day;if(Math.random()<.5){S.sur={day:S.day,n:SURP[Math.floor(Math.random()*SURP.length)],exp:now+2*3600e3,done:false,fail:false};log('Missão de emergência: '+S.sur.n);snd('alert');sys(`${S.sur.n}\nVocê tem 2 horas. Prova com foto obrigatória.\nRecompensa: 60 XP + 40 ouro.\nFalha: −30 XP.`,'[ MISSÃO DE EMERGÊNCIA ]')}save()}
+ if(S.sroll!==S.day&&hr>=9&&hr<20){S.sroll=S.day;if(Math.random()<.5){const wk=atWork(new Date())||atWork(new Date(now+2*3600e3)),P=wk?SURPW:SURP;S.sur={day:S.day,n:P[Math.floor(Math.random()*P.length)],exp:now+2*3600e3,done:false,fail:false,wk};log('Missão de emergência: '+S.sur.n);snd('alert');sys(`${S.sur.n}${wk?'\n(Compatível com o trabalho.)':''}\nVocê tem 2 horas. Prova com foto obrigatória.\nRecompensa: 60 XP + 40 ouro.\nFalha: −30 XP.`,'[ MISSÃO DE EMERGÊNCIA ]')}save()}
  const s=S.sur;if(s&&!s.done&&!s.fail){const left=s.exp-now;
   if(left<=0){s.fail=true;S.xp=Math.max(0,S.xp-30);log('Emergência falhou: −30 XP');fx('−30 XP','bad');sys(`Missão de emergência falhou: ${s.n}\n−30 XP`,'[ FALHA ]',true);save()}
   else $('surcd').textContent='Tempo restante '+[left/3600e3,left/60e3%60,left/1e3%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')}}
@@ -626,7 +640,7 @@ function awaken(){
 }
 
 /* ---------- carregar ---------- */
-function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,shield:0},S.inv);S.week=Object.assign(fresh().week,S.week);weekCheck();applyDiff();loaded=true;rollover();save();awaken();checkAvatar();fisGallery()}
+function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,shield:0},S.inv);S.week=Object.assign(fresh().week,S.week);S.work=Object.assign(fresh().work,S.work);weekCheck();applyDiff();loaded=true;rollover();save();awaken();checkAvatar();fisGallery()}
 let saved=null;try{const l=localStorage.getItem('sistema_v1');if(l)saved=JSON.parse(l)}catch(e){}
 $('sync').textContent='salvo neste aparelho';
 boot(saved);
