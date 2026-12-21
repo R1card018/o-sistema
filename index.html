@@ -153,6 +153,12 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
 #pqw{border-color:var(--red);box-shadow:0 0 28px rgba(255,77,109,.5);background:linear-gradient(180deg,rgba(70,10,24,.9),rgba(30,4,12,.94))}#pqw h3{color:var(--red)}
 #surw{border-color:var(--gold);box-shadow:0 0 24px rgba(255,207,90,.4)}#surw h3{color:var(--gold)}
 .big{font:700 24px Rajdhani,sans-serif}
+.water{border-top:1px solid #12305c;padding:12px 0 4px}.water b{font-weight:600}
+.wv{font:700 22px Rajdhani,sans-serif;color:var(--glow)}
+.wbar{height:16px;background:#04101f;border:1px solid #1f4a85;border-radius:8px;overflow:hidden;margin-top:6px}
+.wbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0f6bd6,#4fd2ff);box-shadow:0 0 12px #4fd2ff;transition:width .5s}
+.water.ok .wv{color:var(--ok)}.water.ok .wbar i{background:linear-gradient(90deg,#1bbf7a,var(--ok))}
+.wbtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 textarea{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;border:1px solid #1f4a85;border-radius:8px;padding:10px 12px;width:100%;min-height:96px;resize:vertical}
 textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 .ptimer{font:700 64px/1 Rajdhani,sans-serif;text-align:center;color:var(--glow);text-shadow:0 0 20px var(--glow);margin:14px 0 4px}
@@ -228,6 +234,16 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
     <div class="qh"><h2>Missão diária</h2><span class="cd" id="cd">--:--:--</span></div>
     <p class="qsub">Preparação para se tornar forte. Complete tudo antes da meia-noite. Faça cada exercício e envie a foto como prova.</p>
     <div id="dlist"></div>
+    <div class="water" id="water">
+      <div class="qh"><b>Hidratação</b><span class="wv" id="wv"></span></div>
+      <div class="wbar"><i id="wbar"></i></div>
+      <p class="qsub" id="wtxt" style="margin:6px 0 8px"></p>
+      <div id="wbox">
+        <div class="wbtn"><button class="mini" data-w="200">+200 ml</button><button class="mini" data-w="300">+300 ml</button><button class="mini" data-w="500">+500 ml</button></div>
+        <div class="add" style="grid-template-columns:minmax(0,1fr) auto auto;margin-top:8px"><input id="wml" type="number" min="10" max="2000" step="10" placeholder="Outra (ml)" aria-label="Quantidade de água em ml"><button class="mini" id="wadd">Adicionar</button><button class="mini" id="wund" aria-label="Desfazer último">Desfazer</button></div>
+      </div>
+      <div id="wpeso" hidden><div class="add" style="grid-template-columns:minmax(0,1fr) auto;margin-top:0"><input id="wkg" type="number" min="30" max="250" step="0.5" placeholder="Seu peso (kg)" aria-label="Seu peso em kg"><button class="btn" id="wkgok">Calcular meta</button></div></div>
+    </div>
     <p class="qsub" id="difftxt" style="margin-top:12px"></p>
     <p class="warn">Aviso: falhar na missão diária resulta em penalidade: perda de XP, da sequência e envio à Zona de Penalidade.</p>
     <button class="btn claim" id="claim" disabled>Receber recompensa</button>
@@ -328,7 +344,7 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
     <div class="set" id="setd"></div>
     <button class="btn" id="saved" style="margin-top:12px">Salvar missão diária</button>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Jogador</h2>
-    <div class="set"><input id="nm" maxlength="30" aria-label="Seu nome"><button class="ghost" id="savenm">Renomear</button><button class="ghost" id="avchg">Trocar foto do jogador (pode ser da galeria)</button></div>
+    <div class="set"><input id="nm" maxlength="30" aria-label="Seu nome"><button class="ghost" id="savenm">Renomear</button><div class="add" style="grid-template-columns:minmax(0,1fr) auto;margin-top:0"><input id="pkg" type="number" min="30" max="250" step="0.5" aria-label="Peso em kg" placeholder="Peso (kg)"><button class="ghost" id="pkgok">Salvar peso</button></div><button class="ghost" id="avchg">Trocar foto do jogador (pode ser da galeria)</button></div>
     <p class="qsub" style="margin-top:18px">Versão do app: <b id="ver"></b></p>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Backup</h2>
     <p class="qsub">Seus dados ficam só neste aparelho. Copie o backup de vez em quando e guarde num lugar seguro (notas, WhatsApp pra você mesmo).</p>
@@ -405,7 +421,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 9';
+const VER='21/12 · 10';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -468,10 +484,10 @@ const TITLES=[
 ];
 const fresh=()=>({v:1,name:'',level:1,xp:0,total:0,points:0,stats:{for:10,agi:10,vit:10,int:10,per:10},
  day:today(),claimed:false,streak:0,best:0,dailyDone:0,qDone:0,title:'desp',penalty:'',proofDaily:true,lastFis:0,fisN:0,
- gold:0,lock:true,sk:{folego:0,foco:0,ganancia:0,resist:0,sorte:0},spt:0,skInit:false,cls:'',jobReady:false,clsPick:'',shadows:[],jr:{},pomo:null,pd:{},pomoTot:0,subj:[],books:[],wsum:[],ach:{},bosses:0,emerg:0,pqSurv:0,gymTot:0,wstreak:0,q2:false,work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,g:0,cleared:false,boss:''},
+ gold:0,lock:true,sk:{folego:0,foco:0,ganancia:0,resist:0,sorte:0},spt:0,skInit:false,cls:'',jobReady:false,clsPick:'',shadows:[],jr:{},pomo:null,pd:{},pomoTot:0,subj:[],books:[],wsum:[],ach:{},bosses:0,emerg:0,pqSurv:0,gymTot:0,wstreak:0,q2:false,peso:0,wat:{day:'',ml:0,log:[],done:false},work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,g:0,cleared:false,boss:''},
  rewards:[{id:'r1',n:'1 hora de videogame',c:300},{id:'r2',n:'Episódio de série',c:150},{id:'r3',n:'Lanche favorito',c:400}],
  daily:[{id:'a',n:'Flexões',b:20,t:20,u:'rep',s:1,c:0},{id:'b',n:'Barra fixa',b:5,t:5,u:'rep',s:1,c:0},{id:'c',n:'Agachamentos',b:30,t:30,u:'rep',s:5,c:0},{id:'d',n:'Corrida',b:2,t:2,u:'km',s:0.5,c:0}],
- quests:[{id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false},{id:'q1',n:'Estudar 30 min',d:'C',a:'int',p:true,done:false},{id:'q2',n:'Beber 2 L de água',d:'E',a:'vit',p:false,done:false},{id:'q3',n:'Ler 10 páginas',d:'D',a:'per',p:true,done:false}],
+ quests:[{id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false},{id:'q1',n:'Estudar 30 min',d:'C',a:'int',p:true,done:false},{id:'q3',n:'Ler 10 páginas',d:'D',a:'per',p:true,done:false}],
  log:[]});
 
 let S=fresh(),tab='daily',loaded=false;
@@ -540,7 +556,7 @@ function rollover(){
    msg.push(`Missão diária não concluída${missed>1?` em ${missed} dias`:''}. Você perdeu ${lost} XP e sua sequência foi zerada.\n\nVocê foi enviado à Zona de Penalidade.`);log(`Penalidade: −${lost} XP · Zona de Penalidade`)}
  }
  if(msg.length)S.penalty=(S.penalty?S.penalty+'\n\n':'')+msg.join('\n\n');
- S.daily.forEach(d=>d.c=0);S.quests.forEach(q=>q.done=false);S.claimed=false;S.day=t;S.sur=null;
+ S.daily.forEach(d=>d.c=0);S.quests.forEach(q=>q.done=false);S.claimed=false;S.day=t;S.sur=null;S.wat={day:t,ml:0,log:[],done:false};
  const lim=addDays(t,-120);for(const o of[S.hist,S.xpd,S.pd])for(const k in o)if(k<lim)delete o[k];
  weekCheck();
  return true;
@@ -569,13 +585,18 @@ function render(){
  const fd=fisDue();$('fisb').hidden=!fd||!S.name;
  $('fistxt').textContent=S.fisN?`Já se passaram 7 dias. Tire uma foto do seu físico pra registrar a semana ${S.fisN+1}. Recompensa: +50 XP · Vitalidade +1. A recompensa da missão diária fica bloqueada até você registrar.`:`O Sistema precisa do registro inicial do seu físico. Tire uma foto de corpo (espelho ou câmera frontal). Recompensa: +50 XP · Vitalidade +1. A recompensa da missão diária fica bloqueada até você registrar.`;
  $('fisnext').textContent=fd?'Atualização pendente: registre na aba Diária.':`${S.fisN} ${S.fisN===1?'registro':'registros'} · próxima atualização em ${new Date(S.lastFis+WEEK).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})}`;
- $('claim').disabled=!all||S.claimed||fd;$('claim').textContent=S.claimed?'Missão diária concluída ✓':all&&fd?'Registre o físico primeiro':all?'Receber recompensa':'Envie a foto de todos os exercícios';
+ {const g=wGoal(),ml=S.wat.day===S.day?S.wat.ml:0,ok=wOk();$('water').classList.toggle('ok',ok);$('wpeso').hidden=!!S.peso;$('wbox').hidden=!S.peso;
+  $('wv').textContent=S.peso?`${fL(ml)} / ${fL(g)}`:'';$('wbar').style.width=(g?Math.min(100,ml/g*100):0)+'%';
+  $('wtxt').textContent=!S.peso?'Informe seu peso pra calcular a meta diária (35 ml por kg).':ok?`Meta cumprida${ml>g?` (+${fL(ml-g)} além)`:''}. Continue se hidratando.`:`Faltam ${fL(g-ml)}. A meta de água faz parte da missão diária.`;
+  $('wund').disabled=!(S.wat.day===S.day&&S.wat.log.length)}
+ const ready=all&&wOk();
+ $('claim').disabled=!ready||S.claimed||fd;$('claim').textContent=S.claimed?'Missão diária concluída ✓':ready&&fd?'Registre o físico primeiro':ready?'Receber recompensa':!all?'Envie a foto de todos os exercícios':'Complete a meta de água';
  // missões
  $('qlist').innerHTML=S.quests.length?S.quests.map(q=>`<div class="row ${q.done?'done':''}"><button class="chk ${q.done?'on':''}" data-q="${q.id}" aria-label="Concluir ${esc(q.n)}">${q.done?'✓':''}</button><div class="nm"><b>${esc(q.n)}</b><small><span class="diff" style="color:${DCOL[q.d]}">${q.d}</span>${DXP[q.d]} XP · ${ATTR[q.a]}${(q.last===S.day||q.last===addDays(S.day,-1))&&q.st>1?` · ${q.st} dias seguidos`:''}</small></div>${q.id==='gym'?'<span class="pf on" style="display:inline-flex;align-items:center">semanal</span>':`<button class="pf ${q.p?'on':''}" data-pf="${q.id}" aria-label="Exigir foto em ${esc(q.n)}">foto</button><button class="del" data-x="${q.id}" aria-label="Remover ${esc(q.n)}">✕</button>`}</div>`).join(''):'<p class="qsub">Nenhuma missão. Adicione uma abaixo.</p>';
  // perfil
  $('titles').innerHTML=TITLES.map(x=>{const ok=x.ok(S);return `<button data-ti="${x.id}" class="${S.title===x.id?'on':''}" ${ok?'':'disabled'} title="${x.d||''}">${x.n}${ok?'':' · '+x.d}</button>`}).join('');
  if(document.activeElement?.closest?.('#setd')==null)$('setd').innerHTML=S.daily.map(d=>`<div class="line"><input id="sn-${d.id}" value="${esc(d.n)}" maxlength="30" aria-label="Exercício"><input id="st-${d.id}" type="number" min="0.5" step="0.5" value="${d.b}" aria-label="Meta base"><input id="su-${d.id}" value="${esc(d.u)}" maxlength="8" aria-label="Unidade"></div>`).join('');
- if(document.activeElement!==$('nm'))$('nm').value=S.name;
+ if(document.activeElement!==$('nm'))$('nm').value=S.name;if(document.activeElement!==$('pkg'))$('pkg').value=S.peso||'';
  // registro
  $('totals').textContent=`XP total: ${S.total} · Missões diárias: ${S.dailyDone} · Missões concluídas: ${S.qDone}`;
  $('loglist').innerHTML=S.log.map(l=>`<li><time>${new Date(l.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</time>${esc(l.m)}</li>`).join('')||'<li>Nada ainda.</li>';
@@ -687,7 +708,7 @@ document.body.addEventListener('click',e=>{
  else if(b.dataset.ti){S.title=b.dataset.ti;save()}
  else if(b.dataset.t){tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+tab));scrollTo(0,0);render();if(tab==='log')gallery();if(tab==='perfil')fisGallery()}
 });
-$('claim').onclick=()=>{if(S.claimed||!S.daily.every(d=>d.c>=d.t))return;
+$('claim').onclick=()=>{if(S.claimed||!S.daily.every(d=>d.c>=d.t)||!wOk())return;
  if(fisDue()){sys('Registre a atualização de físico antes de receber a recompensa.','[ SISTEMA ]',true);return}
  claimDo(false)};
 function claimDo(pr){if(S.claimed)return;
@@ -709,7 +730,7 @@ $('wksave').onclick=()=>{const f=Math.round(+$('wkf').value),t=Math.round(+$('wk
 $('gymgo').onclick=()=>{const b=document.querySelector('[data-q="gym"]');if(b)b.click()};
 $('lockon').onchange=()=>{S.lock=$('lockon').checked;save()};
 function lockCheck(){if(!loaded||!S.name||!S.lock||$('camv').classList.contains('on')||$('gate').classList.contains('on'))return;
- const pend=[];S.daily.forEach(d=>{if(d.c<d.t)pend.push([d.n,`${num(d.c)} / ${num(d.t)} ${d.u}`])});
+ const pend=[];S.daily.forEach(d=>{if(d.c<d.t)pend.push([d.n,`${num(d.c)} / ${num(d.t)} ${d.u}`])});if(!S.claimed&&!wOk())pend.push(['Água',S.peso?`${fL(S.wat.day===S.day?S.wat.ml:0)} / ${fL(wGoal())}`:'informe seu peso']);
  if(pqActive())pend.unshift(['Zona de Penalidade','pendente']);
  if(!S.claimed&&!pend.length)pend.push(['Receber a recompensa','falta tocar']);
  if(S.claimed&&!pqActive()){fx('ACESSO LIBERADO');return}
@@ -820,6 +841,21 @@ $('avin').onchange=async()=>{const f=$('avin').files[0];if(!f)return;
   if(first){log('Identidade registrada');save();sys('Identidade do Jogador registrada.')}
  }catch(e){sys('Não consegui usar essa foto. Tente outra.','[ ERRO ]',true)}};
 
+/* ---------- água ---------- */
+const wGoal=()=>S.peso?Math.round(S.peso*35/50)*50:0;
+const wOk=()=>!!S.peso&&S.wat.day===S.day&&S.wat.ml>=wGoal();
+const fL=ml=>(ml/1000).toFixed(2).replace('.',',')+' L';
+function wAdd(ml){if(!S.peso||!(ml>0))return;if(S.wat.day!==S.day)S.wat={day:S.day,ml:0,log:[],done:false};
+ S.wat.ml+=ml;S.wat.log.push(ml);fx('+'+ml+' ml');
+ if(!S.wat.done&&S.wat.ml>=wGoal()){S.wat.done=true;S.stats.vit++;addGold(15);sys(`Meta de hidratação cumprida: ${fL(S.wat.ml)}.\n+30 XP · +15 ouro · Vitalidade +1`,'[ HIDRATAÇÃO ]');gain(30,'Meta de água')}else snd('ding');save()}
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=e=>{e.stopPropagation();wAdd(+b.dataset.w)});
+$('wadd').onclick=()=>{const v=Math.round(+$('wml').value);if(!(v>=10&&v<=2000)){sys('Digite uma quantidade entre 10 e 2000 ml.','[ ERRO ]',true);return}$('wml').value='';wAdd(v)};
+$('wund').onclick=()=>{const l=S.wat.log;if(S.wat.day!==S.day||!l.length)return;const v=l.pop();S.wat.ml=Math.max(0,S.wat.ml-v);
+ if(S.wat.done&&S.wat.ml<wGoal()){S.wat.done=false;S.stats.vit=Math.max(0,S.stats.vit-1);S.gold=Math.max(0,S.gold-15);S.xp=Math.max(0,S.xp-30);S.total-=30}
+ fx('−'+v+' ml','bad');save()};
+$('pkgok').onclick=()=>{const k=+$('pkg').value;if(!(k>=30&&k<=250)){sys('Digite um peso entre 30 e 250 kg.','[ ERRO ]',true);return}S.peso=Math.round(k*2)/2;$('pkg').blur();save();sys(`Peso atualizado. Nova meta de água: ${fL(wGoal())}.`,'[ HIDRATAÇÃO ]')};
+$('wkgok').onclick=()=>{const k=+$('wkg').value;if(!(k>=30&&k<=250)){sys('Digite um peso entre 30 e 250 kg.','[ ERRO ]',true);return}S.peso=Math.round(k*2)/2;$('wkg').value='';save();sys(`Meta diária de água: ${fL(wGoal())} (35 ml por kg).`,'[ HIDRATAÇÃO ]')};
+
 /* ---------- sombras ---------- */
 function shadowCheck(src,name,st){if(st<30||S.shadows.some(x=>x.src===src))return;
  const n=SHN[S.shadows.length%SHN.length];S.shadows.push({src,n,from:name,t:S.day});log(`Sombra extraída: ${n} (${name})`);
@@ -873,6 +909,7 @@ function awaken(){
 /* ---------- carregar ---------- */
 $('ver').textContent=VER;
 function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,shield:0},S.inv);S.week=Object.assign(fresh().week,S.week);S.work=Object.assign(fresh().work,S.work);{const gq=S.quests.find(q=>q.id==='gym');if(!gq)S.quests.unshift({id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false});else gq.p=true}S.sk=Object.assign(fresh().sk,S.sk);if(!S.skInit){S.skInit=true;S.spt=(S.spt||0)+Math.floor(S.level/5)}
+ if(!S.wq){S.wq=true;S.quests=S.quests.filter(q=>q.id!=='q2')}if(!S.wat||S.wat.day!==S.day)S.wat={day:S.day,ml:0,log:[],done:false};
  if(!S.q2){S.q2=true;[{id:'sleep',n:'Dormir antes das 23h (foto do relógio ou do resumo de sono)',d:'C',a:'vit',p:true,done:false},{id:'food',n:'Refeição saudável (foto do prato)',d:'D',a:'vit',p:true,done:false},{id:'soda',n:'Dia sem refrigerante',d:'D',a:'vit',p:false,done:false}].forEach(q=>{if(!S.quests.some(x=>x.id===q.id))S.quests.push(q)})}
  weekCheck();applyDiff();loaded=true;rollover();save();awaken();checkAvatar();fisGallery();setTimeout(lockCheck,600)}
 let saved=null;try{const l=localStorage.getItem('sistema_v1');if(l)saved=JSON.parse(l)}catch(e){}
