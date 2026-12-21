@@ -22,6 +22,10 @@
 :root[data-th=ouro]{--bg:#0a0803;--line:#e0a400;--glow:#ffd166;--gr:255,209,102;--lr:224,164,0;--ink:#fff7e0;--mute:#c8b68a;--b1:#6b5216;--b2:#3f300c;--b3:#574210;--b4:#221a07;--in:#120e05;--in2:#0e0b04;--card:rgba(26,20,6,.7);--a1:#f0b000;--a2:#b07e00;--a3:#6a4b00;--w1:rgba(70,52,12,.88);--w2:rgba(30,22,5,.92);--rad:#4d3a08;--nav:rgba(14,11,4,.95);--gold:#fff1b8}
 :root[data-th=esmeralda]{--bg:#020a07;--line:#1fd18a;--glow:#5dffb0;--gr:93,255,176;--lr:31,209,138;--ink:#e8fff5;--mute:#8fc4ab;--b1:#1a6b4e;--b2:#0f3f2e;--b3:#15563f;--b4:#0a2219;--in:#04120c;--in2:#030e09;--card:rgba(4,24,16,.7);--a1:#12b874;--a2:#0e9a60;--a3:#07603b;--w1:rgba(10,62,42,.88);--w2:rgba(4,28,19,.92);--rad:#08452e;--nav:rgba(3,12,8,.95);--ok:#b6ff7a}
 :root[data-th=gelo]{--bg:#020a0e;--line:#22d3ee;--glow:#a5f3fc;--gr:165,243,252;--lr:34,211,238;--ink:#ecfeff;--mute:#8fbcc4;--b1:#1c5d6b;--b2:#103a44;--b3:#164a57;--b4:#0a2128;--in:#041319;--in2:#031015;--card:rgba(4,22,28,.7);--a1:#0ea5c6;--a2:#0b8aa6;--a3:#075b6e;--w1:rgba(10,58,70,.88);--w2:rgba(4,26,32,.92);--rad:#0a4a5a;--nav:rgba(3,12,16,.95)}
+:root[data-th=obsidiana]{--bg:#000;--line:#d4d4d4;--glow:#fff;--gr:255,255,255;--lr:200,200,200;--ink:#f5f5f5;--mute:#9a9a9a;--b1:#3a3a3a;--b2:#222;--b3:#2c2c2c;--b4:#151515;--in:#0a0a0a;--in2:#070707;--card:rgba(18,18,18,.8);--a1:#8a8a8a;--a2:#3d3d3d;--a3:#1a1a1a;--w1:rgba(28,28,28,.92);--w2:rgba(8,8,8,.95);--rad:#1f1f1f;--nav:rgba(0,0,0,.96)}
+:root[data-th=branco]{color-scheme:light;--bg:#f3f4f6;--line:#111827;--glow:#1f2937;--gr:17,24,39;--lr:17,24,39;--ink:#111827;--mute:#5b6472;--b1:#c9ced6;--b2:#e1e4ea;--b3:#d3d7de;--b4:#e5e7eb;--in:#fff;--in2:#e5e7eb;--card:rgba(255,255,255,.9);--a1:#6b7280;--a2:#1f2937;--a3:#000;--w1:rgba(255,255,255,.97);--w2:rgba(247,248,250,.97);--rad:#fff;--nav:rgba(255,255,255,.97);--gold:#9a6b00;--ok:#0a8f55;--red:#d61f45;--bt:#fff}
+.btn{color:var(--bt,var(--ink))}.chk.on{color:var(--bg)!important}#lock .cdl{color:var(--ink)!important}#pqw,#pqw .big{color:#ffeef1}#pqw .qsub{color:#ffb3c0!important}
+.thb:disabled{opacity:.45}.thb small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
 .thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
 .thb{border:1px solid var(--b1);border-radius:6px;padding:10px;text-align:left;min-height:44px;background:var(--card)}
 .thb.on{border-color:var(--glow);box-shadow:0 0 12px rgba(var(--gr),.5)}
@@ -460,7 +464,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 15';
+const VER='21/12 · 16';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -476,7 +480,12 @@ const SURP=['20 polichinelos','Prancha de 1 minuto','30 abdominais','15 flexões
 const SURPW=['Beber 2 copos de água (foto da garrafa ou copo)','Alongar pescoço e ombros por 2 minutos','Subir pela escada em vez do elevador','Organizar sua mesa de trabalho','Anotar as 3 prioridades do resto do dia','Caminhar 5 minutos no intervalo','Comer uma fruta no lanche','Ficar 30 minutos com a postura correta','Ler 5 páginas ou um artigo no intervalo','Responder uma pendência que você vinha adiando','Limpar a caixa de entrada por 10 minutos','Fazer 1 minuto de respiração lenta'];
 const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const atWork=d=>{const w=S.work;if(!w||!w.on)return false;const hr=d.getHours()+d.getMinutes()/60;return w.days.includes(d.getDay())&&hr>=w.from&&hr<w.to};
-const THEMES={sistema:{n:'Sistema',c:['#03060e','#2d8cff','#58c8ff']},sombras:{n:'Monarca das Sombras',c:['#07040f','#8b5cff','#b794ff']},carmesim:{n:'Portal Vermelho',c:['#0c0306','#ff3b5c','#ff8597']},ouro:{n:'Rank S',c:['#0a0803','#e0a400','#ffd166']},esmeralda:{n:'Esmeralda',c:['#020a07','#1fd18a','#5dffb0']},gelo:{n:'Gelo',c:['#020a0e','#22d3ee','#a5f3fc']}};
+const THEMES={sistema:{n:'Sistema',c:['#03060e','#2d8cff','#58c8ff']},gelo:{n:'Gelo',c:['#020a0e','#22d3ee','#a5f3fc']},obsidiana:{n:'Obsidiana',c:['#000','#3d3d3d','#fff']},branco:{n:'Branco',c:['#f3f4f6','#1f2937','#000']},
+ esmeralda:{n:'Esmeralda',c:['#020a07','#1fd18a','#5dffb0'],q:'7 dias seguidos',ok:s=>s.best>=7},carmesim:{n:'Portal Vermelho',c:['#0c0306','#ff3b5c','#ff8597'],q:'derrote o primeiro chefe',ok:s=>(s.bosses||0)>=1},
+ sombras:{n:'Monarca das Sombras',c:['#07040f','#8b5cff','#b794ff'],q:'extraia a primeira sombra',ok:s=>(s.shadows||[]).length>=1},ouro:{n:'Rank S',c:['#0a0803','#e0a400','#ffd166'],q:'alcance o rank S (nível 70)',ok:s=>s.level>=70}};
+const thOpen=k=>!THEMES[k].ok||THEMES[k].ok(S)||(S.thu||[]).includes(k);
+function themeCheck(){if(!S.name)return;S.thu=S.thu||[];const nw=Object.keys(THEMES).filter(k=>THEMES[k].ok&&!S.thu.includes(k)&&THEMES[k].ok(S));if(!nw.length)return;
+ S.thu.push(...nw);sys(nw.map(k=>`Tema desbloqueado: ${THEMES[k].n}`).join('\n')+'\nEscolha em Perfil → Tema.','[ RECOMPENSA DE TEMA ]')}
 function applyTheme(){const t=THEMES[S.theme]?S.theme:'sistema';if(t==='sistema')delete document.documentElement.dataset.th;else document.documentElement.dataset.th=t;
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEMES[t].c[0];try{localStorage.setItem('sistema_theme',t)}catch(e){}}
 const SK={folego:{n:'Fôlego',d:'+5% de XP em treinos e na diária, por nível'},foco:{n:'Foco',d:'+5% de XP em estudo, por nível'},ganancia:{n:'Ganância',d:'+5% de ouro, por nível'},resist:{n:'Resistência',d:'−10% de XP perdido em penalidades, por nível'},sorte:{n:'Sorte',d:'+3% de chance de item, por nível'}};
@@ -608,7 +617,7 @@ function rollover(){
 function achCheck(){if(!S.name)return;const nw=ACH.filter(a=>!S.ach[a[0]]&&a[3](S));if(!nw.length)return;
  nw.forEach(a=>{S.ach[a[0]]=S.day;S.gold+=50;log('Conquista: '+a[1])});
  sys(nw.map(a=>`${a[1]}: ${a[2]}`).join('\n')+`\n\n+${nw.length*50} ouro`,nw.length>1?'[ CONQUISTAS DESBLOQUEADAS ]':'[ CONQUISTA DESBLOQUEADA ]')}
-function save(){if(loaded)achCheck();render();try{localStorage.setItem('sistema_v1',JSON.stringify(S))}catch(e){}
+function save(){if(loaded){achCheck();themeCheck()}render();try{localStorage.setItem('sistema_v1',JSON.stringify(S))}catch(e){}
  try{tx('readwrite',s=>s.put({id:'status',day:S.day,claimed:S.claimed,lastFis:S.lastFis,name:S.name}),'meta').catch(()=>{})}catch(e){}
  }
 
@@ -652,7 +661,7 @@ function renderX(){
  $('pqw').hidden=!pqActive();if(S.pq)$('pqtxt').textContent=S.pq.txt;
  const su=S.sur&&!S.sur.done&&!S.sur.fail&&S.sur.day===S.day;$('surw').hidden=!su;if(su)$('surtxt').textContent=S.sur.n;
  $('sndon').checked=!!S.sound;
- $('thl').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button class="thb ${(S.theme||'sistema')===k?'on':''}" data-th="${k}"><b>${t.n}</b>${t.c.map(c=>`<i style="background:${c}"></i>`).join('')}</button>`).join('');mealRender();
+ $('thl').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button class="thb ${(S.theme||'sistema')===k?'on':''}" data-th="${k}" ${thOpen(k)?'':'disabled'}><b>${t.n}</b>${t.c.map(c=>`<i style="background:${c}"></i>`).join('')}${thOpen(k)?'':`<small>Bloqueado: ${t.q}</small>`}</button>`).join('');mealRender();
  // classe
  if(S.cls)$('clsbox').innerHTML=`<p class="big" style="color:var(--gold)">${CLS[S.cls].n}</p><p class="qsub">${CLS[S.cls].d}.</p>`;
  else if(S.level<20)$('clsbox').innerHTML=`<p class="qsub">Nenhuma classe ainda. A missão de mudança de classe libera no nível 20 (faltam ${20-S.level} níveis).</p>`;
@@ -747,7 +756,7 @@ document.body.addEventListener('click',e=>{
  else if(b.dataset.bx){S.books=S.books.filter(x=>x.id!==b.dataset.bx);save()}
  else if(b.dataset.ma){const m=(S.meals[S.day]||[]).find(x=>x.id===b.dataset.ma);if(m&&!m.busy)analyze(m)}
  else if(b.dataset.mp){showProof(b.dataset.mp)}
- else if(b.dataset.th){S.theme=b.dataset.th;applyTheme();snd('ding');log('Tema: '+THEMES[S.theme].n);save()}
+ else if(b.dataset.th){if(!thOpen(b.dataset.th))return;S.theme=b.dataset.th;applyTheme();snd('ding');log('Tema: '+THEMES[S.theme].n);save()}
  else if(b.dataset.wd){const d=+b.dataset.wd,a=S.work.days;S.work.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d);save()}
  else if(b.dataset.rx){S.rewards=S.rewards.filter(r=>r.id!==b.dataset.rx);save()}
  else if(b.dataset.x){S.quests=S.quests.filter(x=>x.id!==b.dataset.x);save()}
