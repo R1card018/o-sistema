@@ -144,6 +144,11 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
 #pqw{border-color:var(--red);box-shadow:0 0 28px rgba(255,77,109,.5);background:linear-gradient(180deg,rgba(70,10,24,.9),rgba(30,4,12,.94))}#pqw h3{color:var(--red)}
 #surw{border-color:var(--gold);box-shadow:0 0 24px rgba(255,207,90,.4)}#surw h3{color:var(--gold)}
 .big{font:700 24px Rajdhani,sans-serif}
+.wdots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:8px 0}
+.wdots span{text-align:center;font:600 13px Rajdhani,sans-serif;color:var(--mute)}
+.wdots i{display:block;height:28px;border:1px solid #1f4a85;border-radius:4px;margin-bottom:3px}
+.wdots i.on{background:linear-gradient(180deg,#2d8cff,#58c8ff);box-shadow:0 0 10px var(--glow);border-color:var(--glow)}
+.wdots i.t{border-color:var(--gold)}
 .obj{margin:10px 0}.obj div{display:flex;justify-content:space-between;font-size:14px}.obj .bar{margin:4px 0 0;height:8px}
 .shop .row b{font-weight:600}.price{color:var(--gold);font:700 17px Rajdhani,sans-serif;flex:none}
 .mini{border:1px solid #1f4a85;border-radius:6px;padding:6px 12px;min-height:44px;flex:none;font-weight:600}
@@ -182,6 +187,13 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:#050d1e;bord
     <p class="big" id="surtxt"></p>
     <p class="qsub" id="surcd"></p>
     <button class="btn" id="surgo" style="width:100%">Concluir com foto</button>
+  </section>
+  <section class="win alertw" id="gymw" hidden>
+    <div class="qh"><h3 class="r" style="color:var(--glow)">[ TREINO SEMANAL ]</h3><span class="cd" id="gymcd"></span></div>
+    <p class="big" id="gymn" style="margin:6px 0 2px"></p>
+    <div class="wdots" id="gymdots"></div>
+    <p class="qsub" id="gymtxt" style="margin-bottom:10px"></p>
+    <button class="btn" id="gymgo" style="width:100%">Registrar treino de hoje (foto)</button>
   </section>
   <section class="tab on win" id="t-daily">
     <div class="qh"><h2>Missão diária</h2><span class="cd" id="cd">--:--:--</span></div>
@@ -379,7 +391,15 @@ function addGold(g,quiet){S.gold+=g;if(!quiet){fx('+'+g+' ouro','g');snd('coin')
 const pqActive=()=>!!(S.pq&&!S.pq.done&&S.pq.day===S.day);
 function applyDiff(){const m=MULT[rankOf(S.level)];S.daily.forEach(d=>{if(d.b==null)d.b=d.t;d.t=stepR(d.b*m,d.s);d.c=Math.min(d.c,d.t)})}
 function drop(ch){if(Math.random()>=ch)return '';const r=Math.random(),k=r<.6?'scroll':r<.9?'stone':'shield';if(k==='shield'&&S.inv.shield>=2)return drop(1);S.inv[k]++;log('Item obtido: '+ITEMS[k].n);return ITEMS[k].n}
-function weekCheck(){const w=weekId();if(S.week.id!==w)S.week={id:w,d:0,q:0,f:0,g:0,cleared:false,boss:BOSS[Math.floor(Math.random()*BOSS.length)]}}
+function weekCheck(){const w=weekId();if(S.week.id===w)return;
+ const o=S.week;let msg='';
+ if(o.id&&S.name){const weeks=Math.max(1,Math.round((dayNum(w)-dayNum(o.id))/7)),miss=Math.max(0,(o.req||3)-(o.g||0))+3*(weeks-1);
+  if(miss>0){if(S.inv.shield>0){S.inv.shield--;msg=`Treino semanal incompleto: faltaram ${miss} ${miss===1?'treino':'treinos'}.\nO Escudo do Monarca absorveu a penalidade.`;log('Escudo do Monarca usado (treino semanal)')}
+   else{const lost=Math.min(S.xp,Math.min(miss,6)*50);S.xp-=lost;msg=`Treino semanal incompleto: faltaram ${miss} ${miss===1?'treino':'treinos'}. Você perdeu ${lost} XP.`;log(`Treino semanal incompleto: −${lost} XP`)}}
+  else if(o.g>(o.req||3))log(`Semana fechada com ${o.g} treinos`)}
+ const left=7-((new Date().getDay()+6)%7);
+ S.week={id:w,d:0,q:0,f:0,g:0,gd:[],req:o.id?3:Math.min(3,left),cleared:false,boss:BOSS[Math.floor(Math.random()*BOSS.length)]};
+ if(msg)S.penalty=(S.penalty?S.penalty+'\n\n':'')+msg}
 function showMsg(){const m=queue[0];if(!m){$('modal').classList.remove('on');return}
  $('mt').textContent=m.title;$('mb').textContent=m.body;$('modal').classList.toggle('bad',m.bad);$('modal').classList.add('on');$('mok').focus();if(m.title!=='[ LEVEL UP ]')snd(m.bad?'fail':'ding')}
 $('mok').onclick=()=>{queue.shift();showMsg()};
@@ -411,7 +431,7 @@ function rollover(){
    S.pq={day:t,done:false,txt:S.daily.map(d=>`${num(stepR(d.t*1.5,d.s))} ${d.u} de ${d.n.toLowerCase()}`).join(' · ')};
    msg.push(`Missão diária não concluída${missed>1?` em ${missed} dias`:''}. Você perdeu ${lost} XP e sua sequência foi zerada.\n\nVocê foi enviado à Zona de Penalidade.`);log(`Penalidade: −${lost} XP · Zona de Penalidade`)}
  }
- if(msg.length)S.penalty=msg.join('\n\n');
+ if(msg.length)S.penalty=(S.penalty?S.penalty+'\n\n':'')+msg.join('\n\n');
  S.daily.forEach(d=>d.c=0);S.quests.forEach(q=>q.done=false);S.claimed=false;S.day=t;S.sur=null;
  const lim=addDays(t,-120);for(const o of[S.hist,S.xpd])for(const k in o)if(k<lim)delete o[k];
  weekCheck();
@@ -441,7 +461,7 @@ function render(){
  $('claim').disabled=!all||S.claimed||fd;$('claim').textContent=S.claimed?'Missão diária concluída ✓':all&&fd?'Registre o físico primeiro':all?(S.proofDaily?'Tirar foto e receber recompensa':'Receber recompensa'):'Complete todas as metas';
  $('pdaily').checked=!!S.proofDaily;
  // missões
- $('qlist').innerHTML=S.quests.length?S.quests.map(q=>`<div class="row ${q.done?'done':''}"><button class="chk ${q.done?'on':''}" data-q="${q.id}" aria-label="Concluir ${esc(q.n)}">${q.done?'✓':''}</button><div class="nm"><b>${esc(q.n)}</b><small><span class="diff" style="color:${DCOL[q.d]}">${q.d}</span>${DXP[q.d]} XP · ${ATTR[q.a]}</small></div><button class="pf ${q.p?'on':''}" data-pf="${q.id}" aria-label="Exigir foto em ${esc(q.n)}">foto</button><button class="del" data-x="${q.id}" aria-label="Remover ${esc(q.n)}">✕</button></div>`).join(''):'<p class="qsub">Nenhuma missão. Adicione uma abaixo.</p>';
+ $('qlist').innerHTML=S.quests.length?S.quests.map(q=>`<div class="row ${q.done?'done':''}"><button class="chk ${q.done?'on':''}" data-q="${q.id}" aria-label="Concluir ${esc(q.n)}">${q.done?'✓':''}</button><div class="nm"><b>${esc(q.n)}</b><small><span class="diff" style="color:${DCOL[q.d]}">${q.d}</span>${DXP[q.d]} XP · ${ATTR[q.a]}</small></div>${q.id==='gym'?'<span class="pf on" style="display:inline-flex;align-items:center">semanal</span>':`<button class="pf ${q.p?'on':''}" data-pf="${q.id}" aria-label="Exigir foto em ${esc(q.n)}">foto</button><button class="del" data-x="${q.id}" aria-label="Remover ${esc(q.n)}">✕</button>`}</div>`).join(''):'<p class="qsub">Nenhuma missão. Adicione uma abaixo.</p>';
  // perfil
  $('titles').innerHTML=TITLES.map(x=>{const ok=x.ok(S);return `<button data-ti="${x.id}" class="${S.title===x.id?'on':''}" ${ok?'':'disabled'} title="${x.d||''}">${x.n}${ok?'':' · '+x.d}</button>`}).join('');
  if(document.activeElement?.closest?.('#setd')==null)$('setd').innerHTML=S.daily.map(d=>`<div class="line"><input id="sn-${d.id}" value="${esc(d.n)}" maxlength="30" aria-label="Exercício"><input id="st-${d.id}" type="number" min="0.5" step="0.5" value="${d.b}" aria-label="Meta base"><input id="su-${d.id}" value="${esc(d.u)}" maxlength="8" aria-label="Unidade"></div>`).join('');
@@ -459,9 +479,15 @@ function renderX(){
  $('pqw').hidden=!pqActive();if(S.pq)$('pqtxt').textContent=S.pq.txt;
  const su=S.sur&&!S.sur.done&&!S.sur.fail&&S.sur.day===S.day;$('surw').hidden=!su;if(su)$('surtxt').textContent=S.sur.n;
  $('sndon').checked=!!S.sound;
+ {const w=S.week,rq=w.req||3,g=w.g||0,gd=w.gd||[],ws=w.id||weekId(),gq=S.quests.find(q=>q.id==='gym');$('gymw').hidden=!S.name||tab!=='daily';
+  $('gymn').textContent=`${g} / ${rq} treinos`+(g>rq?` · +${g-rq} extra`:'');
+  $('gymdots').innerHTML=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map((n,i)=>{const d=addDays(ws,i);return `<div><i class="${gd.includes(d)?'on':''}${d===S.day?' t':''}"></i><span>${n}</span></div>`}).join('');
+  const dl=7-((new Date().getDay()+6)%7);$('gymcd').textContent=dl===1?'último dia':`${dl} dias restantes`;
+  $('gymtxt').textContent=g>=rq?'Meta da semana cumprida. Cada treino a mais dá bônus: +30 XP, +20 ouro e Força +1.':`Faltam ${rq-g}. Se a semana acabar sem completar: −50 XP por treino que faltar.`;
+  $('gymgo').disabled=!gq||gq.done;$('gymgo').textContent=gq&&gq.done?'Treino de hoje registrado ✓':'Registrar treino de hoje (foto)'}
  const W=S.work;$('wkon').checked=W.on;$('wkdays').innerHTML=[1,2,3,4,5,6,0].map(d=>`<button data-wd="${d}" class="${W.days.includes(d)?'on':''}">${WD[d]}</button>`).join('');
  if(document.activeElement!==$('wkf'))$('wkf').value=W.from;if(document.activeElement!==$('wkt'))$('wkt').value=W.to;
- const w=S.week,O=[['Missão diária concluída',w.d,5],['Academia ou treino',w.g||0,3],['Missões concluídas',w.q,10],['Atualização de físico',w.f,1]];
+ const w=S.week,O=[['Missão diária concluída',w.d,5],['Academia ou treino',w.g||0,w.req||3],['Missões concluídas',w.q,10],['Atualização de físico',w.f,1]];
  $('dname').textContent=w.cleared?`Chefe derrotado: ${w.boss}. Nova dungeon na segunda-feira.`:`Chefe da semana: ${w.boss}. Cumpra os objetivos pra liberar a luta. Recompensa: 300 XP, 200 ouro e um item.`;
  $('dobj').innerHTML=O.map(([n,v,m])=>`<div class="obj"><div><span>${n}</span><span>${Math.min(v,m)} / ${m}</span></div><div class="bar"><i style="width:${Math.min(100,v/m*100)}%"></i></div></div>`).join('');
  const ready=O.every(([,v,m])=>v>=m);$('dboss').disabled=!ready||w.cleared;$('dboss').textContent=w.cleared?'Dungeon concluída ✓':ready?`Enfrentar ${w.boss}`:'Objetivos incompletos';
@@ -488,9 +514,14 @@ document.body.addEventListener('click',e=>{
  else if(b.dataset.a||b.dataset.m){const d=S.daily.find(x=>x.id===(b.dataset.a||b.dataset.m));if(!d||S.claimed)return;
   d.c=Math.max(0,Math.min(d.t,+(d.c+(b.dataset.a?d.s:-d.s)).toFixed(2)));save()}
  else if(b.dataset.q){const q=S.quests.find(x=>x.id===b.dataset.q);if(!q)return;
-  if(!q.done){const fin=pr=>{if(q.done)return;q.done=true;S.qDone++;S.week.q++;if(q.id==='gym')S.week.g=(S.week.g||0)+1;const g=Math.round(DXP[q.d]/2);gain(DXP[q.d],q.n);addGold(g);const it=drop(.08);sys(`Missão concluída: ${q.n}${pr?'\nProva registrada.':''}\n+${DXP[q.d]} XP · +${g} ouro${it?'\nItem obtido: '+it:''}`);save()};
+  if(!q.done){const fin=pr=>{if(q.done)return;q.done=true;S.qDone++;S.week.q++;let bx='';
+   if(q.id==='gym'){const w=S.week;w.g=(w.g||0)+1;(w.gd=w.gd||[]).push(S.day);const rq=w.req||3;
+    if(w.g===rq)bx=`\nMeta semanal de treino cumprida (${rq}/${rq}).`;
+    else if(w.g>rq){S.stats.for++;addGold(20,true);bx=`\nTreino extra nº ${w.g-rq}! Bônus: +30 XP · +20 ouro · Força +1`}
+    else bx=`\nTreinos da semana: ${w.g}/${rq}`}
+   const g=Math.round(DXP[q.d]/2);gain(DXP[q.d]+(bx.includes('extra')?30:0),q.n+(bx.includes('extra')?' + bônus de treino extra':''));addGold(g);const it=drop(.08);sys(`Missão concluída: ${q.n}${pr?'\nProva registrada.':''}\n+${DXP[q.d]} XP · +${g} ouro${bx}${it?'\nItem obtido: '+it:''}`);save()};
    if(q.p){proof(q.n,fin);return}fin(false);return}
-  else{q.done=false;S.qDone--;S.week.q=Math.max(0,S.week.q-1);if(q.id==='gym')S.week.g=Math.max(0,(S.week.g||0)-1);S.xp=Math.max(0,S.xp-DXP[q.d]);S.total-=DXP[q.d];S.xpd[S.day]=Math.max(0,(S.xpd[S.day]||0)-DXP[q.d]);S.gold=Math.max(0,S.gold-Math.round(DXP[q.d]/2));log(`Desfeito: ${q.n}`)}save()}
+  else{q.done=false;S.qDone--;S.week.q=Math.max(0,S.week.q-1);if(q.id==='gym'){const w=S.week,rq=w.req||3;if(w.g>rq){S.stats.for=Math.max(0,S.stats.for-1);S.gold=Math.max(0,S.gold-20);S.xp=Math.max(0,S.xp-30);S.total-=30}w.g=Math.max(0,(w.g||0)-1);w.gd=(w.gd||[]).filter(d=>d!==S.day)}S.xp=Math.max(0,S.xp-DXP[q.d]);S.total-=DXP[q.d];S.xpd[S.day]=Math.max(0,(S.xpd[S.day]||0)-DXP[q.d]);S.gold=Math.max(0,S.gold-Math.round(DXP[q.d]/2));log(`Desfeito: ${q.n}`)}save()}
  else if(b.dataset.pf){const q=S.quests.find(x=>x.id===b.dataset.pf);if(q){q.p=!q.p;save()}}
  else if(b.dataset.g){showProof(b.dataset.g)}
  else if(b.dataset.f){showProof(b.dataset.f,'fisico')}
@@ -502,7 +533,7 @@ document.body.addEventListener('click',e=>{
  else if(b.dataset.rx){S.rewards=S.rewards.filter(r=>r.id!==b.dataset.rx);save()}
  else if(b.dataset.x){S.quests=S.quests.filter(x=>x.id!==b.dataset.x);save()}
  else if(b.dataset.ti){S.title=b.dataset.ti;save()}
- else if(b.dataset.t){tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+tab));scrollTo(0,0);if(tab==='log')gallery();if(tab==='perfil')fisGallery()}
+ else if(b.dataset.t){tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+tab));scrollTo(0,0);render();if(tab==='log')gallery();if(tab==='perfil')fisGallery()}
 });
 $('claim').onclick=()=>{if(S.claimed||!S.daily.every(d=>d.c>=d.t))return;
  if(fisDue()){sys('Registre a atualização de físico antes de receber a recompensa.','[ SISTEMA ]',true);return}
@@ -524,9 +555,10 @@ $('savenm').onclick=()=>{const n=$('nm').value.trim();if(n){S.name=n;save()}};
 $('pdaily').onchange=()=>{S.proofDaily=$('pdaily').checked;save()};
 $('wkon').onchange=()=>{S.work.on=$('wkon').checked;save()};
 $('wksave').onclick=()=>{const f=Math.round(+$('wkf').value),t=Math.round(+$('wkt').value);if(!(f>=0&&t<=24&&t>f)){sys('Horário inválido: a saída precisa ser depois da entrada.','[ ERRO ]',true);return}S.work.from=f;S.work.to=t;save();sys(`Horário de trabalho salvo: ${f}h às ${t}h.`)};
+$('gymgo').onclick=()=>{const b=document.querySelector('[data-q="gym"]');if(b)b.click()};
 $('sndon').onchange=()=>{S.sound=$('sndon').checked;save();snd('ding')};
 $('addr').onsubmit=e=>{e.preventDefault();const n=$('rn').value.trim(),c=Math.max(10,Math.round(+$('rc').value||0));if(!n)return;S.rewards.push({id:uid(),n,c});$('rn').value='';save()};
-$('dboss').onclick=()=>{const w=S.week;if(w.cleared||!(w.d>=5&&(w.g||0)>=3&&w.q>=10&&w.f>=1))return;w.cleared=true;
+$('dboss').onclick=()=>{const w=S.week;if(w.cleared||!(w.d>=5&&(w.g||0)>=(w.req||3)&&w.q>=10&&w.f>=1))return;w.cleared=true;
  const it=drop(1);addGold(200);sys(`${w.boss} foi derrotado!\n+300 XP · +200 ouro\nItem obtido: ${it}`,'[ DUNGEON CONCLUÍDA ]');gain(300,'Chefe: '+w.boss);save()};
 $('pqgo').onclick=()=>{if(!pqActive())return;proof('Zona de Penalidade',()=>{S.pq.done=true;log('Sobreviveu à Zona de Penalidade');sys('Você sobreviveu à Zona de Penalidade.\nXP e loja voltaram ao normal.','[ SISTEMA ]');save()},{title:'[ PENALIDADE ] ',cancel:'Prova não enviada. A missão de penalidade continua pendente.'})};
 $('surgo').onclick=()=>{const s=S.sur;if(!s||s.done||s.fail)return;proof(s.n,()=>{if(s.fail)return;s.done=true;addGold(40);const it=drop(.3);
@@ -640,7 +672,7 @@ function awaken(){
 }
 
 /* ---------- carregar ---------- */
-function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,shield:0},S.inv);S.week=Object.assign(fresh().week,S.week);S.work=Object.assign(fresh().work,S.work);if(!S.gymAdded){S.gymAdded=true;if(!S.quests.some(q=>q.id==='gym'))S.quests.unshift({id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false})}weekCheck();applyDiff();loaded=true;rollover();save();awaken();checkAvatar();fisGallery()}
+function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,shield:0},S.inv);S.week=Object.assign(fresh().week,S.week);S.work=Object.assign(fresh().work,S.work);{const gq=S.quests.find(q=>q.id==='gym');if(!gq)S.quests.unshift({id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false});else gq.p=true}weekCheck();applyDiff();loaded=true;rollover();save();awaken();checkAvatar();fisGallery()}
 let saved=null;try{const l=localStorage.getItem('sistema_v1');if(l)saved=JSON.parse(l)}catch(e){}
 $('sync').textContent='salvo neste aparelho';
 boot(saved);
