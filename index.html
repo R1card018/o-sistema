@@ -563,7 +563,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 </nav>
 <input type="file" id="avin" accept="image/*" hidden>
 <div id="gate" role="dialog" aria-modal="true"><div class="win"><h3 class="r">[ SISTEMA ]</h3><p>O Sistema precisa registrar a identidade do Jogador.<br>Escolha uma foto sua para continuar.</p><button class="btn" id="gatebtn">Escolher foto</button></div></div>
-<div id="camv" role="dialog" aria-modal="true" aria-label="Câmera de prova"><p class="r" id="camt" style="font-size:20px;color:var(--glow);margin:0">[ PROVA ]</p><video id="vid" playsinline autoplay muted></video><div class="cbar"><button class="ghost" id="ccancel">Cancelar</button><button class="shot" id="cshot" aria-label="Tirar foto"></button><button class="ghost" id="cflip">Virar</button></div><div class="cbar2"><button class="ghost" id="cmir" style="min-width:150px">Espelhar: não</button><button class="ghost" id="ctmr" style="min-width:150px">Timer: desligado</button></div><div class="ccd" id="ccd"></div></div>
+<div id="camv" role="dialog" aria-modal="true" aria-label="Câmera de prova"><p class="r" id="camt" style="font-size:20px;color:var(--glow);margin:0">[ PROVA ]</p><video id="vid" playsinline autoplay muted></video><div class="cbar"><button class="ghost" id="ccancel">Cancelar</button><button class="shot" id="cshot" aria-label="Tirar foto"></button><button class="ghost" id="cflip">Virar</button></div><div class="cbar2"><button class="ghost" id="cmir" style="min-width:150px">Espelhar: não</button><button class="ghost" id="ctmr" style="min-width:150px">Timer: desligado</button><button class="ghost" id="cgal" style="min-width:150px;border-color:var(--gold);color:var(--gold)" hidden>Escolher da galeria</button></div><input type="file" id="galin" accept="image/*" hidden><div class="ccd" id="ccd"></div></div>
 <div id="viewer" role="dialog" aria-modal="true"><img id="vimg" alt="Foto de prova"><p id="vcap" class="qsub" style="margin:0"></p><button class="btn" id="vclose">Fechar</button></div>
 <div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockt"><div class="win">
   <h3 class="r" id="lockt">[ ACESSO NEGADO ]</h3>
@@ -581,7 +581,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 27';
+const VER='21/12 · 28';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -1056,6 +1056,8 @@ const tmrKey=()=>pending&&pending.st==='fisico'?'fisico':'provas';
 const tmrSec=()=>{const T=S.tmr||{fisico:5,provas:0};return T[tmrKey()]||0};
 $('ctmr').onclick=()=>{S.tmr=Object.assign({fisico:5,provas:0},S.tmr);const k=tmrKey(),c=S.tmr[k];S.tmr[k]=c===0?5:c===5?10:0;mirUI();save()};
 let cdT=null;function cdStop(){clearInterval(cdT);cdT=null;$('ccd').classList.remove('on');$('cshot').disabled=false}
+$('cgal').onclick=()=>{if(!pending||!pending.gal)return;$('galin').value='';$('galin').click()};
+$('galin').onchange=async()=>{const f=$('galin').files[0];if(!f||!pending)return;try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();await doShot(im);URL.revokeObjectURL(u)}catch(e){sys('Não consegui abrir essa foto. Tente outra.','[ ERRO ]',true)}};
 $('cmir').onclick=()=>{S.mir=S.mir||{};S.mir[facing]=!S.mir[facing];mirUI();save()};
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('vid').srcObject=null}
 async function verifyProof(blob,label,hint,km){
@@ -1066,18 +1068,18 @@ Responda só JSON: {"valido":true ou false,"motivo":"frase curta em português",
  return JSON.parse(t.replace(/^```(json)?|```$/g,'').trim())}
 async function proof(label,cb,o={}){
  if(!navigator.mediaDevices?.getUserMedia){sys('Este navegador não deixa o app usar a câmera. Abra pelo app instalado na Tela de Início ou pelo Safari.','[ ERRO ]',true);return}
- pending={label,cb,ver:o.verify!==false&&o.store!=='fisico',hint:o.hint||'',km:o.km||0,st:o.store||'provas',cancel:o.cancel||'Prova não enviada. A missão continua pendente.'};facing=o.facing||'environment';$('camt').textContent=(o.title||'[ PROVA ] ')+label;$('camv').classList.add('on');
- try{await startCam()}catch(e){closeCam();sys('Sem acesso à câmera, não dá pra registrar a prova.\nPermita a câmera pro app (Ajustes > Safari > Câmera) e tente de novo.','[ ERRO ]',true)}}
+ $('cgal').hidden=!o.gallery;pending={label,cb,gal:!!o.gallery,ver:o.verify!==false&&o.store!=='fisico',hint:o.hint||'',km:o.km||0,st:o.store||'provas',cancel:o.cancel||'Prova não enviada. A missão continua pendente.'};facing=o.facing||'environment';$('camt').textContent=(o.title||'[ PROVA ] ')+label;$('camv').classList.add('on');
+ try{await startCam()}catch(e){if(o.gallery){$('camt').textContent+=' · câmera indisponível, use a galeria';return}closeCam();sys('Sem acesso à câmera, não dá pra registrar a prova.\nPermita a câmera pro app (Ajustes > Safari > Câmera) e tente de novo.','[ ERRO ]',true)}}
 function closeCam(){cdStop();stopCam();$('camv').classList.remove('on');pending=null}
 $('ccancel').onclick=()=>{const m=pending?.cancel||'Prova não enviada.';closeCam();sys(m,'[ SISTEMA ]',true)};
 $('cflip').onclick=()=>{facing=facing==='environment'?'user':'environment';startCam().catch(()=>{})};
 $('cshot').onclick=()=>{if(cdT||!pending||!$('vid').videoWidth)return;const sec=tmrSec();if(!sec){doShot();return}
  let n=sec;$('cshot').disabled=true;const show=()=>{$('ccd').innerHTML=`<b>${n}</b>`;$('ccd').classList.add('on');snd('ding')};show();
  cdT=setInterval(()=>{n--;if(n>0){show();return}cdStop();snd('coin');doShot()},1000)};
-async function doShot(){const v=$('vid'),p=pending;if(!p||!v.videoWidth)return;
- try{const k=Math.min(1,900/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*k),hh=Math.round(v.videoHeight*k);
-  const c=document.createElement('canvas');c.width=w;c.height=hh;const x=c.getContext('2d');if(isMir()){x.save();x.translate(w,0);x.scale(-1,1);x.drawImage(v,0,0,w,hh);x.restore()}else x.drawImage(v,0,0,w,hh);closeCam();
-  const now=new Date(),fs=Math.max(14,Math.round(w/28)),txt=now.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+p.label;
+async function doShot(img){const v=$('vid'),p=pending;if(!p||(!img&&!v.videoWidth))return;const sw=img?img.naturalWidth:v.videoWidth,sh=img?img.naturalHeight:v.videoHeight;
+ try{const k=Math.min(1,900/Math.max(sw,sh)),w=Math.round(sw*k),hh=Math.round(sh*k);
+  const c=document.createElement('canvas');c.width=w;c.height=hh;const x=c.getContext('2d');if(!img&&isMir()){x.save();x.translate(w,0);x.scale(-1,1);x.drawImage(v,0,0,w,hh);x.restore()}else x.drawImage(img||v,0,0,w,hh);closeCam();
+  const now=new Date(),fs=Math.max(14,Math.round(w/28)),txt=now.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+p.label+(img?' · galeria':'');
   x.fillStyle='rgba(3,6,14,.72)';x.fillRect(0,hh-fs*2,w,fs*2);x.fillStyle='#58c8ff';x.font=`600 ${fs}px Rajdhani,sans-serif`;x.textBaseline='middle';x.fillText('[ SISTEMA ] '+txt,fs*.6,hh-fs,w-fs*1.2);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.72));
   await tx('readwrite',s=>s.put({id:'p'+now.getTime(),t:now.getTime(),label:p.label,blob}),p.st);
@@ -1208,7 +1210,7 @@ Responda só com JSON neste formato: {"veredito":"bom"|"ok"|"ruim"|"invalido","n
  save()}
 $('mgo').onclick=()=>{const tipo=$('mtipo').value,desc=$('mdesc').value.trim();
  proof('Refeição: '+tipo,(ok,ph)=>{if(!ph)return;const m={id:uid(),t:Date.now(),tipo,desc,ph:ph.id,ai:null,err:''};(S.meals[S.day]=S.meals[S.day]||[]).push(m);$('mdesc').value='';
-  gain(10,'Refeição registrada: '+tipo);save();if(aiKey())analyze(m);else{m.err='Configure a chave da IA no Perfil pra analisar.';save()}},{verify:false,title:'[ REFEIÇÃO ] ',cancel:'Refeição não registrada: a foto é obrigatória.'})};
+  gain(10,'Refeição registrada: '+tipo);save();if(aiKey())analyze(m);else{m.err='Configure a chave da IA no Perfil pra analisar.';save()}},{verify:false,gallery:true,title:'[ REFEIÇÃO ] ',cancel:'Refeição não registrada: a foto é obrigatória.'})};
 let murls=[];
 async function mealRender(){const L=S.meals[S.day]||[];$('mcount').textContent=L.length?`${L.length} ${L.length===1?'refeição':'refeições'}`:'';
  murls.forEach(u=>URL.revokeObjectURL(u));murls=[];
@@ -1255,7 +1257,7 @@ const evRank=s=>s>=90?'S':s>=75?'A':s>=60?'B':s>=45?'C':s>=30?'D':'E';
 $('evgo').onclick=()=>{if(S.evals[mKey()])return;const f=Math.round(+$('evf').value),b=Math.round(+$('evb').value),tm=$('evt').value.trim().match(/^(\d{1,2}):?(\d{2})$/);
  if(!(f>=0&&b>=0)||!tm||$('evf').value===''||$('evb').value===''){sys('Preencha flexões, barras e o tempo de 2 km (ex.: 12:30).','[ ERRO ]',true);return}
  const t=(+tm[1])*60+(+tm[2]);proof('Avaliação: 2 km em '+tm[1]+':'+tm[2],()=>{const sc=evScore(f,b,t),r=evRank(sc);S.evals[mKey()]={f,b,t,sc,r};addGold(50);
-  sys(`Flexões: ${f} · Barras: ${b} · 2 km: ${tm[1]}:${tm[2]}\nPontuação: ${sc}/100\nRank real: ${r}\n+100 XP · +50 ouro`,'[ AVALIAÇÃO DE CAÇADOR ]');gain(100,'Avaliação de Caçador');save()},{hint:'relógio ou app mostrando o tempo da corrida de 2 km',title:'[ AVALIAÇÃO ] '})};
+  sys(`Flexões: ${f} · Barras: ${b} · 2 km: ${tm[1]}:${tm[2]}\nPontuação: ${sc}/100\nRank real: ${r}\n+100 XP · +50 ouro`,'[ AVALIAÇÃO DE CAÇADOR ]');gain(100,'Avaliação de Caçador');save()},{hint:'relógio ou app mostrando o tempo da corrida de 2 km',gallery:true,title:'[ AVALIAÇÃO ] '})};
 $('evgo2').onclick=()=>document.querySelector('nav button[data-t="log"]').click();
 
 /* ---------- instância de foco ---------- */
