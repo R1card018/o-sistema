@@ -319,6 +319,7 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
     </div>
     <div class="qh"><h2>Missão diária</h2><span class="cd" id="cd">--:--:--</span></div>
     <p class="qsub" id="dintro">Preparação para se tornar forte. Complete tudo antes da meia-noite. Faça cada exercício e envie a foto como prova.</p>
+    <div class="qh" id="dfocw" style="margin:-4px 0 6px"><b id="dfoc" style="color:var(--gold);font-family:Rajdhani,sans-serif;font-size:18px"></b><button class="mini" id="dregen" style="min-height:36px;padding:4px 10px;font-size:13px">Gerar outro (1x/dia)</button></div>
     <div id="dlist"></div>
     <div class="water" id="water">
       <div class="qh"><b>Hidratação</b><span class="wv" id="wv"></span></div>
@@ -477,8 +478,11 @@ textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
     <label class="tg"><input type="checkbox" id="aipon"> IA fiscaliza as provas (precisa da chave da IA)</label>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Regras de prova</h2>
     <p class="qsub">As provas são sempre tiradas ao vivo pela câmera do app; fotos da galeria não são aceitas. Cada exercício da missão diária, o treino semanal, a zona de penalidade e as emergências exigem foto sempre. Nas suas missões, toque em "foto" pra ligar ou desligar.</p>
-    <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Configurar missão diária</h2>
-    <p class="qsub">Estas são as metas base. O Sistema multiplica conforme o rank: E ×1 · D ×1,25 · C ×1,5 · B ×1,75 · A ×2 · S ×2,5.</p>
+    <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Missão diária</h2>
+    <label class="tg"><input type="checkbox" id="daion"> Treino do dia montado pela IA (varia todo dia)</label>
+    <p class="qsub">Equipamentos que você tem (a IA usa isso pra montar o treino):</p>
+    <div class="add" style="grid-template-columns:minmax(0,1fr) auto;margin-top:0"><input id="deq" maxlength="120" placeholder="Ex.: barra fixa em casa, sem halteres"><button class="ghost" id="deqs">Salvar</button></div>
+    <p class="qsub" style="margin-top:12px">Treino fixo, usado quando a opção da IA está desligada. Metas base, multiplicadas pelo rank: E ×1 · D ×1,25 · C ×1,5 · B ×1,75 · A ×2 · S ×2,5.</p>
     <div class="set" id="setd"></div>
     <button class="btn" id="saved" style="margin-top:12px">Salvar missão diária</button>
     <h2 class="r" style="font-size:26px;color:var(--glow);margin-top:22px">Jogador</h2>
@@ -577,7 +581,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 26';
+const VER='21/12 · 27';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -660,7 +664,7 @@ const TITLES=[
 ];
 const fresh=()=>({v:1,name:'',level:1,xp:0,total:0,points:0,stats:{for:10,agi:10,vit:10,int:10,per:10},
  day:today(),claimed:false,streak:0,best:0,dailyDone:0,qDone:0,title:'desp',penalty:'',proofDaily:true,lastFis:0,fisN:0,
- gold:0,lock:false,tmr:{fisico:5,provas:0},crea:{day:'',t:0},creaS:0,creaLast:'',creaTot:0,mir:{user:true,environment:false},prank:'E',exam:null,raid:null,raidWins:0,mst:null,retros:[],ltrain:'',lstudy:'',dtrain:'',dstudy:'',rit:null,wake:'06:30',ritS:0,ritLast:'',slp:null,sleeps:[],voice:true,aip:true,eqi:[],eqs:{arma:'',armadura:'',acess:''},portal:null,proll:'',evals:{},evrem:'',inst:null,instFail:0,exams:[],aim:'',theme:'sistema',sk:{folego:0,foco:0,ganancia:0,resist:0,sorte:0},spt:0,skInit:false,cls:'',jobReady:false,clsPick:'',shadows:[],jr:{},pomo:null,pd:{},pomoTot:0,subj:[],books:[],wsum:[],ach:{},bosses:0,emerg:0,pqSurv:0,gymTot:0,wstreak:0,q2:false,meals:{},peso:0,wat:{day:'',ml:0,log:[],done:false},work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,time:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,g:0,cleared:false,boss:''},
+ gold:0,lock:false,daiOn:true,deq:'barra fixa em casa, sem halteres',dfix:null,dgen:'',dregen:'',dfoco:'',dhist:[],tmr:{fisico:5,provas:0},crea:{day:'',t:0},creaS:0,creaLast:'',creaTot:0,mir:{user:true,environment:false},prank:'E',exam:null,raid:null,raidWins:0,mst:null,retros:[],ltrain:'',lstudy:'',dtrain:'',dstudy:'',rit:null,wake:'06:30',ritS:0,ritLast:'',slp:null,sleeps:[],voice:true,aip:true,eqi:[],eqs:{arma:'',armadura:'',acess:''},portal:null,proll:'',evals:{},evrem:'',inst:null,instFail:0,exams:[],aim:'',theme:'sistema',sk:{folego:0,foco:0,ganancia:0,resist:0,sorte:0},spt:0,skInit:false,cls:'',jobReady:false,clsPick:'',shadows:[],jr:{},pomo:null,pd:{},pomoTot:0,subj:[],books:[],wsum:[],ach:{},bosses:0,emerg:0,pqSurv:0,gymTot:0,wstreak:0,q2:false,meals:{},peso:0,wat:{day:'',ml:0,log:[],done:false},work:{on:true,days:[1,2,3,4,5],from:8,to:17},inv:{scroll:0,stone:0,time:0,shield:0},sound:true,hist:{},xpd:{},tot:{},pq:null,sur:null,sroll:'',week:{id:'',d:0,q:0,f:0,g:0,cleared:false,boss:''},
  rewards:[],
  daily:[{id:'a',n:'Flexões',b:20,t:20,u:'rep',s:1,c:0},{id:'b',n:'Barra fixa',b:5,t:5,u:'rep',s:1,c:0},{id:'c',n:'Agachamentos',b:30,t:30,u:'rep',s:5,c:0},{id:'e',n:'Abdominais',b:30,t:30,u:'rep',s:5,c:0},{id:'d',n:'Corrida',b:2,t:2,u:'km',s:0.5,c:0}],
  quests:[{id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false},{id:'q1',n:'Estudar 30 min',d:'C',a:'int',p:true,done:false},{id:'q3',n:'Ler 10 páginas',d:'D',a:'per',p:true,done:false}],
@@ -683,7 +687,7 @@ function xmul(k){let m=1+Math.min(.2,(S.shadows||[]).length*.01);if(k==='treino'
 function pen(x){return Math.round(x*Math.max(0,1-.1*(S.sk.resist||0)-eqB('pen'))*(S.cls==='tanque'?.5:1))}
 function addGold(g,quiet){g=Math.round(g*(1+.05*(S.sk.ganancia||0)+(S.cls==='cacador'?.1:0)+eqB('ouro')));S.gold+=g;if(!quiet){fx('+'+g+' ouro','g');snd('coin')}}
 const pqActive=()=>!!(S.pq&&!S.pq.done&&S.pq.day===S.day);
-function applyDiff(){const m=MULT[curRank()];S.daily.forEach(d=>{if(d.b==null)d.b=d.t;d.t=stepR(d.b*m,d.s);d.c=Math.min(d.c,d.t)})}
+function applyDiff(){const m=MULT[curRank()];S.daily.forEach(d=>{if(d.ai)return;if(d.b==null)d.b=d.t;d.t=stepR(d.b*m,d.s);d.c=Math.min(d.c,d.t)})}
 function drop(ch){ch=ch+(S.sk.sorte||0)*.03+(S.cls==='cacador'?.05:0)+eqB('sorte');if(Math.random()>=ch)return '';const r=Math.random(),k=r<.6?'scroll':r<.9?'stone':'shield';if(k==='shield'&&S.inv.shield>=2)return drop(1);S.inv[k]++;log('Item obtido: '+ITEMS[k].n);return ITEMS[k].n}
 function weekCheck(){const w=weekId();if(S.week.id===w)return;
  const o=S.week;let msg='';
@@ -765,7 +769,7 @@ function render(){
  $('stats').innerHTML=Object.keys(ATTR).map(k=>`<div class="st"><div><small>${ATTR[k]}</small><b>${S.stats[k]}</b></div>${S.points?`<button class="plus" data-p="${k}" aria-label="Aumentar ${ATTR[k]}">+</button>`:''}</div>`).join('');
  $('pts').hidden=!S.points;$('pts').textContent=`Pontos disponíveis: ${S.points}`;
  // diária
- {const dn=S.daily.filter(d=>d.c>=d.t);$('dlist').innerHTML=S.daily.filter(d=>d.c<d.t).map(d=>{const ok=false;return `<div class="row ${ok?'done':''}"><div class="nm"><b>${esc(d.n)}${ok?' ✓':''}</b><span class="qty">${num(d.t)} ${esc(d.u)}</span></div>${ok?'<span class="okp">Prova enviada</span>':`<button class="mini sendp" data-full="${d.id}" aria-label="Enviar foto de ${esc(d.n)}">Enviar foto</button>`}</div>`}).join('')+(dn.length?`<div class="dsum">✓ Concluídos: ${dn.map(d=>`${esc(d.n)} (${num(d.t)} ${esc(d.u)})`).join(' · ')}</div>`:'')}
+ if(S.dbusy){$('dlist').innerHTML='<p class="qsub" style="padding:12px 0">O Sistema está montando o treino de hoje…</p>'}else{const dn=S.daily.filter(d=>d.c>=d.t);$('dlist').innerHTML=S.daily.filter(d=>d.c<d.t).map(d=>{const ok=false;return `<div class="row ${ok?'done':''}"><div class="nm"><b>${esc(d.n)}${ok?' ✓':''}</b><span class="qty">${num(d.t)} ${esc(d.u)}</span></div>${ok?'<span class="okp">Prova enviada</span>':`<button class="mini sendp" data-full="${d.id}" aria-label="Enviar foto de ${esc(d.n)}">Enviar foto</button>`}</div>`}).join('')+(dn.length?`<div class="dsum">✓ Concluídos: ${dn.map(d=>`${esc(d.n)} (${num(d.t)} ${esc(d.u)})`).join(' · ')}</div>`:'')}
  const all=S.daily.every(d=>d.c>=d.t);
  const fd=fisDue();$('fisb').hidden=!fd||!S.name;
  $('fistxt').textContent=S.fisN?`Já se passaram 7 dias. Tire uma foto do seu físico pra registrar a semana ${S.fisN+1}. Recompensa: +50 XP · Vitalidade +1. A recompensa da missão diária fica bloqueada até você registrar.`:`O Sistema precisa do registro inicial do seu físico. Tire uma foto de corpo (espelho ou câmera frontal). Recompensa: +50 XP · Vitalidade +1. A recompensa da missão diária fica bloqueada até você registrar.`;
@@ -780,7 +784,7 @@ function render(){
  $('qlist').innerHTML=S.quests.length?S.quests.map(q=>`<div class="row ${q.done?'done':''}"><button class="chk ${q.done?'on':''}" data-q="${q.id}" aria-label="Concluir ${esc(q.n)}">${q.done?'✓':''}</button><div class="nm"><b>${esc(q.n)}</b><small><span class="diff" style="color:${DCOL[q.d]}">${q.d}</span>${DXP[q.d]} XP · ${ATTR[q.a]}${(q.last===S.day||q.last===addDays(S.day,-1))&&q.st>1?` · ${q.st} dias seguidos`:''}</small></div>${q.ai||q.rev?`<span class="pf on" style="display:inline-flex;align-items:center;border-color:#c58bff;color:#d9b8ff">${q.ai?'Sistema':'revisão'}</span>`:q.id==='gym'?'<span class="pf on" style="display:inline-flex;align-items:center">semanal</span>':`<button class="pf ${q.p?'on':''}" data-pf="${q.id}" aria-label="Exigir foto em ${esc(q.n)}">foto</button><button class="del" data-x="${q.id}" aria-label="Remover ${esc(q.n)}">✕</button>`}</div>`).join(''):'<p class="qsub">Nenhuma missão. Adicione uma abaixo.</p>';
  // perfil
  $('titles').innerHTML=TITLES.map(x=>{const ok=x.ok(S);return `<button data-ti="${x.id}" class="${S.title===x.id?'on':''}" ${ok?'':'disabled'} title="${x.d||''}">${x.n}${ok?'':' · '+x.d}</button>`}).join('');
- if(document.activeElement?.closest?.('#setd')==null)$('setd').innerHTML=S.daily.map(d=>`<div class="line"><input id="sn-${d.id}" value="${esc(d.n)}" maxlength="30" aria-label="Exercício"><input id="st-${d.id}" type="number" min="0.5" step="0.5" value="${d.b}" aria-label="Meta base"><input id="su-${d.id}" value="${esc(d.u)}" maxlength="8" aria-label="Unidade"></div>`).join('');
+ if(document.activeElement?.closest?.('#setd')==null)$('setd').innerHTML=(S.dfix||S.daily).map(d=>`<div class="line"><input id="sn-${d.id}" value="${esc(d.n)}" maxlength="30" aria-label="Exercício"><input id="st-${d.id}" type="number" min="0.5" step="0.5" value="${d.b}" aria-label="Meta base"><input id="su-${d.id}" value="${esc(d.u)}" maxlength="8" aria-label="Unidade"></div>`).join('');
  if(document.activeElement!==$('nm'))$('nm').value=S.name;if(document.activeElement!==$('pkg'))$('pkg').value=S.peso||'';
  // registro
  $('totals').textContent=`XP total: ${S.total} · Missões diárias: ${S.dailyDone} · Missões concluídas: ${S.qDone}`;
@@ -795,6 +799,8 @@ function renderX(){
  $('pqw').hidden=!pqActive();if(S.pq)$('pqtxt').textContent=S.pq.txt;
  const su=S.sur&&!S.sur.done&&!S.sur.fail&&S.sur.day===S.day;$('surw').hidden=!su;if(su)$('surtxt').textContent=S.sur.n;
  $('sndon').checked=!!S.sound;
+ $('daion').checked=!!S.daiOn;if(document.activeElement!==$('deq'))$('deq').value=S.deq||'';
+ $('dfoc').textContent=S.dfoco?'Foco: '+S.dfoco:'';$('dfocw').hidden=!S.daiOn||S.claimed;$('dregen').hidden=S.claimed||S.daily.some(d=>d.c>0)||S.dregen===S.day||!!S.dbusy;
  {const ok=creaOk(),st=ok||S.creaLast===addDays(S.day,-1)?(S.creaS||0):0;$('crea').classList.toggle('ok',ok);$('creav').textContent=st?`${st} ${st===1?'dia':'dias'} seguidos`:'';
   $('creatxt').textContent=ok?`Tomada hoje às ${new Date(S.crea.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} ✓ · total ${S.creaTot||0} doses`:'Ainda não tomou hoje. Constância é o que faz efeito. +10 XP.';
   $('creago').disabled=ok;$('creago').textContent=ok?'Creatina tomada ✓':'Tomei a creatina';$('creaund').disabled=!ok}
@@ -998,9 +1004,10 @@ function claimDo(pr){if(S.claimed)return;
  gain(100+bonus,'Missão diária',false,'treino');shadowCheck('daily','Missão diária',S.streak);jobCheck();save()}
 $('addq').onsubmit=e=>{e.preventDefault();const n=$('qn').value.trim();if(!n)return;
  S.quests.push({id:uid(),n,d:$('qd').value,a:$('qa').value,p:$('qp').checked,done:false});$('qn').value='';save()};
-$('saved').onclick=()=>{S.daily.forEach(d=>{const n=$('sn-'+d.id).value.trim(),t=parseFloat($('st-'+d.id).value),u=$('su-'+d.id).value.trim();
- if(n)d.n=n;if(t>0){d.b=t;d.s=t>=20?5:t>=5?1:0.5}if(u)d.u=u});applyDiff();
- document.activeElement.blur();save();sys('Missão diária atualizada.')};
+$('saved').onclick=()=>{(S.dfix||[]).forEach(d=>{const n=$('sn-'+d.id).value.trim(),t=parseFloat($('st-'+d.id).value),u=$('su-'+d.id).value.trim();
+ if(n)d.n=n;if(t>0){d.b=t;d.s=t>=20?5:t>=5?1:0.5}if(u)d.u=u});
+ if(!S.daiOn){const old={};S.daily.forEach(d=>old[d.id]=d.c);S.daily=fixedDaily();S.daily.forEach(d=>d.c=old[d.id]||0);applyDiff()}
+ document.activeElement.blur();save();sys(S.daiOn?'Treino fixo salvo. Ele vale quando a IA estiver desligada.':'Missão diária atualizada.')};
 $('savenm').onclick=()=>{const n=$('nm').value.trim();if(n){S.name=n;save()}};
 $('wkon').onchange=()=>{S.work.on=$('wkon').checked;save()};
 $('wksave').onclick=()=>{const f=Math.round(+$('wkf').value),t=Math.round(+$('wkt').value);if(!(f>=0&&t<=24&&t>f)){sys('Horário inválido: a saída precisa ser depois da entrada.','[ ERRO ]',true);return}S.work.from=f;S.work.to=t;save();sys(`Horário de trabalho salvo: ${f}h às ${t}h.`)};
@@ -1372,7 +1379,7 @@ $('bfin').onchange=async()=>{const f=$('bfin').files[0];if(!f)return;try{const d
 /* ---------- tutorial ---------- */
 function tutorial(){S.tut=true;save();const T=[
  ['daily','Bem-vindo ao Sistema, Jogador.\nNo topo da aba Diária fica o STATUS DO DIA: tudo o que falta hoje. Toque em um item para ir direto até ele.'],
- ['daily','MISSÃO DIÁRIA: faça cada exercício e envie a foto como prova. Bata a meta de água. Só então receba a recompensa.\nFalhar = perda de XP e Zona de Penalidade.'],
+ ['daily','MISSÃO DIÁRIA: todo dia o Sistema monta um treino novo. Faça cada exercício e envie a foto como prova. Bata a meta de água. Só então receba a recompensa.\nFalhar = perda de XP e Zona de Penalidade.'],
  ['daily','Também ficam aqui: o ritual matinal (até as 12h), o treino semanal (3 por semana), a alimentação com análise da IA e o modo sono.'],
  ['quests','MISSÕES: chefe do mês, dungeon semanal, seus hábitos, a missão do Sistema, a sala de estudo, a biblioteca e as provas da faculdade.'],
  ['loja','LOJA: o ouro que você conquista compra itens, temas e as recompensas que você mesmo criar. Itens novos liberam com o rank.'],
@@ -1381,6 +1388,37 @@ function tutorial(){S.tut=true;save();const T=[
  ['daily','Regra final: neste Sistema, tudo é conquistado.\nSubir de rank exige exame. Ficar parado faz você enfraquecer.\nBoa caçada.']];
  T.forEach(([t,b],i)=>sys(b,`[ TUTORIAL · ${i+1}/${T.length} ]`,false,t))}
 $('tutgo').onclick=()=>tutorial();
+
+/* ---------- missão diária gerada ---------- */
+const ROT=[{f:'Empurrar + core',x:[['Flexões',20,'rep'],['Flexões diamante',8,'rep'],['Prancha',60,'s'],['Abdominais',30,'rep'],['Corrida',2,'km']]},
+ {f:'Puxar + pernas',x:[['Barra fixa',5,'rep'],['Agachamentos',30,'rep'],['Afundos',20,'rep'],['Superman',20,'rep'],['Caminhada rápida',20,'min']]},
+ {f:'Pernas + cardio',x:[['Agachamento com salto',15,'rep'],['Afundos',24,'rep'],['Elevação de panturrilha',40,'rep'],['Corrida',2,'km']]},
+ {f:'Core + resistência',x:[['Polichinelos',50,'rep'],['Abdominais',30,'rep'],['Prancha',60,'s'],['Burpees',10,'rep'],['Barra fixa',5,'rep']]}];
+const UST={rep:[1,500],km:[.5,20],min:[1,120],s:[5,600]};
+const stepOf=(u,q)=>u==='km'?.5:u==='s'?5:u==='min'?1:q>=20?5:1;
+function fixedDaily(){return (S.dfix||[]).map(d=>Object.assign({},d,{c:0,ai:0}))}
+const WDN=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+async function genDaily(force){if(!S.name)return;
+ if(!S.daiOn){if(S.dgen!==S.day){S.dgen=S.day;if(!S.claimed&&!S.daily.some(d=>d.c>0)){S.daily=fixedDaily();applyDiff()}S.dfoco='';save()}return}
+ if(!force&&S.dgen===S.day)return;
+ if(!force&&(S.claimed||S.daily.some(d=>d.c>0))){S.dgen=S.day;save();return}
+ S.dgen=S.day;S.dbusy=true;render();let L=null,foco='';
+ if(aiKey()){try{const hist=(S.dhist||[]).slice(0,4).map(x=>`${x.d}: ${x.f} (${x.x})`).join(' | ')||'nenhum';
+  const t=await gem([{text:`Você é "O Sistema", de Solo Leveling. Monte a MISSÃO DIÁRIA de treino de hoje (${WDN[new Date().getDay()]}).
+Jogador: rank ${curRank()} (E = iniciante, S = elite), nível ${S.level}. Atributos: ${Object.keys(ATTR).map(k=>ATTR[k]+' '+S.stats[k]).join(', ')}. Equipamentos: ${S.deq||'nenhum'}.
+Rotina: trabalha seg-sex das 8h às 17h e vai à academia 3 vezes por semana (já foi ${S.week.g||0} nesta semana). O treino deve caber em 20 a 40 minutos, em casa ou na rua.
+Treinos recentes: ${hist}. Varie o foco em relação aos últimos dias.
+Regras: 4 a 6 exercícios; pelo menos 1 de cardio (corrida ou caminhada em km, ou em minutos); quantidades desafiadoras mas seguras para o rank (rank E: algo como 15 a 25 flexões e 1 a 2 km); use só as unidades "rep", "km", "min" ou "s"; nomes curtos em português; só exercícios possíveis com os equipamentos informados.
+Responda só JSON: {"foco":"ex.: Empurrar + core","exercicios":[{"n":"Flexões","q":20,"u":"rep"}]}`}],true);
+  const a=JSON.parse(t.replace(/^```(json)?|```$/g,'').trim());const X=(a.exercicios||[]).filter(e=>e&&e.n&&UST[e.u]&&+e.q>0).slice(0,7);
+  if(X.length>=3){foco=String(a.foco||'Treino do dia').slice(0,40);L=X.map((e,i)=>{const[lo,hi]=UST[e.u],s=stepOf(e.u,+e.q),q=Math.max(lo,Math.min(hi,Math.round(+e.q/s)*s||lo));return {id:'g'+i,n:String(e.n).slice(0,30),b:q,t:q,u:e.u,s,c:0,ai:1}})}}catch(e){}}
+ if(!L){const T=ROT[dayNum(S.day)%ROT.length];foco=T.f;L=T.x.map(([n,b,u],i)=>({id:'r'+i,n,b,t:b,u,s:stepOf(u,b),c:0}))}
+ S.daily=L;S.dfoco=foco;S.dbusy=false;applyDiff();
+ S.dhist=[{d:S.day,f:foco,x:L.map(d=>`${d.n} ${num(d.t)} ${d.u}`).join(', ')}].concat((S.dhist||[]).filter(x=>x.d!==S.day)).slice(0,6);
+ save();sys(`Foco de hoje: ${foco}\n\n${L.map(d=>`• ${d.n}: ${num(d.t)} ${d.u}`).join('\n')}\n\nCada exercício exige foto. Não esqueça a água.`,'[ MISSÃO DIÁRIA ]')}
+$('dregen').onclick=()=>{if(S.claimed||S.daily.some(d=>d.c>0)||S.dregen===S.day||S.dbusy)return;S.dregen=S.day;genDaily(true)};
+$('daion').onchange=()=>{S.daiOn=$('daion').checked;S.dgen='';save();genDaily()};
+$('deqs').onclick=()=>{S.deq=$('deq').value.trim();$('deq').blur();save();sys('Equipamentos salvos. Valem a partir do próximo treino gerado.','[ SISTEMA ]')};
 
 /* ---------- creatina ---------- */
 const creaOk=()=>S.crea&&S.crea.day===S.day;
@@ -1424,7 +1462,7 @@ $('jsave').onclick=()=>{const t=$('jtx').value.trim();if(!t)return;const first=!
 /* ---------- relógio ---------- */
 setInterval(()=>{const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.floor((m-d)/1000);
  $('cd').textContent='Tempo restante '+[s/3600,s/60%60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':');
- if(loaded&&rollover()){exQuests();save();aiMission()}surTick();if(loaded){pomoTick();instTick();portalTick()}},1000);
+ if(loaded&&rollover()){exQuests();save();genDaily().then(aiMission)}surTick();if(loaded){pomoTick();instTick();portalTick()}},1000);
 
 /* ---------- despertar ---------- */
 function awaken(){
@@ -1440,7 +1478,7 @@ function awaken(){
 
 /* ---------- carregar ---------- */
 $('ver').textContent=VER;$('verf').textContent=VER;
-function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,time:0,shield:0},S.inv);S.week=Object.assign(fresh().week,S.week);S.work=Object.assign(fresh().work,S.work);{const gq=S.quests.find(q=>q.id==='gym');if(!gq)S.quests.unshift({id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false});else gq.p=true}S.sk=Object.assign(fresh().sk,S.sk);if(!S.absAdd){S.absAdd=true;if(!S.daily.some(d=>d.id==='e')){const i=S.daily.findIndex(d=>d.id==='d');S.daily.splice(i<0?S.daily.length:i,0,{id:'e',n:'Abdominais',b:30,t:30,u:'rep',s:5,c:0})}}if(!S.skInit){S.skInit=true;S.spt=(S.spt||0)+Math.floor(S.level/5)}
+function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assign({scroll:0,stone:0,time:0,shield:0},S.inv);S.week=Object.assign(fresh().week,S.week);S.work=Object.assign(fresh().work,S.work);{const gq=S.quests.find(q=>q.id==='gym');if(!gq)S.quests.unshift({id:'gym',n:'Ir à academia (ou treino equivalente)',d:'B',a:'for',p:true,done:false});else gq.p=true}S.sk=Object.assign(fresh().sk,S.sk);if(!S.dfix)S.dfix=S.daily.filter(d=>!d.ai).map(d=>({id:d.id,n:d.n,b:d.b!=null?d.b:d.t,t:d.b!=null?d.b:d.t,u:d.u,s:d.s,c:0}));S.dbusy=false;if(!S.absAdd){S.absAdd=true;if(!S.daily.some(d=>d.id==='e')){const i=S.daily.findIndex(d=>d.id==='d');S.daily.splice(i<0?S.daily.length:i,0,{id:'e',n:'Abdominais',b:30,t:30,u:'rep',s:5,c:0})}if(!S.dfix.some(d=>d.id==='e'))S.dfix.push({id:'e',n:'Abdominais',b:30,t:30,u:'rep',s:5,c:0})}if(!S.skInit){S.skInit=true;S.spt=(S.spt||0)+Math.floor(S.level/5)}
  if(!S.wq){S.wq=true;S.quests=S.quests.filter(q=>q.id!=='q2')}if(!S.wat||S.wat.day!==S.day)S.wat={day:S.day,ml:0,log:[],done:false};
  if(!S.q2){S.q2=true;[{id:'food',n:'Refeição saudável (foto do prato)',d:'D',a:'vit',p:true,done:false},{id:'soda',n:'Dia sem refrigerante',d:'D',a:'vit',p:false,done:false}].forEach(q=>{if(!S.quests.some(x=>x.id===q.id))S.quests.push(q)})}
  {const lim=addDays(S.day,-7);for(const k in S.meals)if(k<lim)delete S.meals[k];for(const k in S.meals)S.meals[k].forEach(m=>m.busy=false)}aiStat();
@@ -1450,7 +1488,7 @@ function boot(st){if(st&&st.v===1)S=Object.assign(fresh(),st);S.inv=Object.assig
  raidCheck(S.day);
  applyTheme();weekCheck();applyDiff();loaded=true;rollover();save();awaken();checkAvatar();fisGallery();setTimeout(lockCheck,600);exQuests();S.eqs=Object.assign({arma:'',armadura:'',acess:''},S.eqs);S.evals=S.evals||{};
  if(S.inst&&Date.now()>=S.inst.end){}else if(S.inst){S.inst=null;S.instFail=1}
- setTimeout(()=>{if(S.instFail)instFailShow();if(S.name&&!S.tut&&!$('gate').classList.contains('on'))tutorial();aiMission();if(S.name&&!(S.evals||{})[mKey()]&&S.evrem!==mKey()){S.evrem=mKey();sys('Nova Avaliação de Caçador disponível este mês.\nVeja na aba Registro.','[ AVALIAÇÃO DE CAÇADOR ]');save()}},1500)}
+ setTimeout(async()=>{if(S.instFail)instFailShow();if(S.name&&!S.tut&&!$('gate').classList.contains('on'))tutorial();await genDaily();aiMission();if(S.name&&!(S.evals||{})[mKey()]&&S.evrem!==mKey()){S.evrem=mKey();sys('Nova Avaliação de Caçador disponível este mês.\nVeja na aba Registro.','[ AVALIAÇÃO DE CAÇADOR ]');save()}},1500)}
 let saved=null;try{const l=localStorage.getItem('sistema_v1');if(l)saved=JSON.parse(l)}catch(e){}
 $('sync').textContent='salvo neste aparelho';
 boot(saved);
