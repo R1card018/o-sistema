@@ -171,6 +171,10 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--in);bo
 #pqw{border-color:var(--red);box-shadow:0 0 28px rgba(255,77,109,.5);background:linear-gradient(180deg,rgba(70,10,24,.9),rgba(30,4,12,.94))}#pqw h3{color:var(--red)}
 #surw{border-color:var(--gold);box-shadow:0 0 24px rgba(255,207,90,.4)}#surw h3{color:var(--gold)}
 .big{font:700 24px Rajdhani,sans-serif}
+.howb{display:inline-block;margin-top:4px;border:1px solid var(--b1);border-radius:4px;padding:3px 10px;font-size:13px;color:var(--glow);min-height:30px}
+#howw{position:fixed;inset:0;z-index:11;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,4,12,.8)}#howw.on{display:flex}
+#howw .win{max-width:440px;width:100%;animation:pop .3s ease-out}#howw h3{color:var(--glow);font-size:24px}#howw ol{padding-left:20px;margin:10px 0}#howw li{margin:6px 0}
+.ytb{display:block;text-align:center;text-decoration:none;margin-top:10px;background:linear-gradient(180deg,#d6203f,#8f0f26);border:1px solid #ff4d6d;border-radius:6px;padding:12px;color:#fff;font:700 18px Rajdhani,sans-serif}
 #pendw h3{color:var(--glow)}
 .pend{list-style:none;margin:8px 0 0;padding:0}
 .pend button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 4px;min-height:44px;border-top:1px solid var(--b2);font-size:15px}
@@ -574,6 +578,8 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
   <button class="ghost" id="lockx" style="width:100%;margin-top:8px">Fechar</button>
 </div></div>
 <div id="vchk" aria-live="polite"><p>[ SISTEMA ] Analisando a prova…</p></div>
+<div id="howw" role="dialog" aria-modal="true" aria-labelledby="howt"><div class="win"><h3 class="r" id="howt"></h3><p class="qsub" id="howq" style="margin:4px 0 0"></p><div id="howb"></div>
+ <a class="ytb" id="howyt" href="#" target="_blank" rel="noopener">Ver vídeos no YouTube</a><button class="ghost" id="howx" style="width:100%;margin-top:8px">Fechar</button></div></div>
 <div id="lvup" aria-live="assertive"><b>LEVEL UP</b><span id="lvtxt"></span></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="win"><h3 id="mt">[ SISTEMA ]</h3><p id="mb"></p><button class="btn" id="mok">Confirmar</button></div></div>
 
@@ -581,7 +587,7 @@ nav button.on{color:var(--glow);text-shadow:0 0 10px var(--glow)}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='21/12 · 28';
+const VER='22/12 · 1';
 const ATTR={for:'Força',agi:'Agilidade',vit:'Vitalidade',int:'Inteligência',per:'Percepção'};
 const DXP={E:10,D:20,C:35,B:50,A:80};
 const DCOL={E:'#9fb3d1',D:'#5dffb0',C:'#58c8ff',B:'#c58bff',A:'#ffcf5a'};
@@ -769,7 +775,7 @@ function render(){
  $('stats').innerHTML=Object.keys(ATTR).map(k=>`<div class="st"><div><small>${ATTR[k]}</small><b>${S.stats[k]}</b></div>${S.points?`<button class="plus" data-p="${k}" aria-label="Aumentar ${ATTR[k]}">+</button>`:''}</div>`).join('');
  $('pts').hidden=!S.points;$('pts').textContent=`Pontos disponíveis: ${S.points}`;
  // diária
- if(S.dbusy){$('dlist').innerHTML='<p class="qsub" style="padding:12px 0">O Sistema está montando o treino de hoje…</p>'}else{const dn=S.daily.filter(d=>d.c>=d.t);$('dlist').innerHTML=S.daily.filter(d=>d.c<d.t).map(d=>{const ok=false;return `<div class="row ${ok?'done':''}"><div class="nm"><b>${esc(d.n)}${ok?' ✓':''}</b><span class="qty">${num(d.t)} ${esc(d.u)}</span></div>${ok?'<span class="okp">Prova enviada</span>':`<button class="mini sendp" data-full="${d.id}" aria-label="Enviar foto de ${esc(d.n)}">Enviar foto</button>`}</div>`}).join('')+(dn.length?`<div class="dsum">✓ Concluídos: ${dn.map(d=>`${esc(d.n)} (${num(d.t)} ${esc(d.u)})`).join(' · ')}</div>`:'')}
+ if(S.dbusy){$('dlist').innerHTML='<p class="qsub" style="padding:12px 0">O Sistema está montando o treino de hoje…</p>'}else{const dn=S.daily.filter(d=>d.c>=d.t);$('dlist').innerHTML=S.daily.filter(d=>d.c<d.t).map(d=>{const ok=false;return `<div class="row ${ok?'done':''}"><div class="nm"><b>${esc(d.n)}${ok?' ✓':''}</b><span class="qty">${num(d.t)} ${esc(d.u)}</span><button class="howb" data-how="${d.id}">Como fazer</button></div>${ok?'<span class="okp">Prova enviada</span>':`<button class="mini sendp" data-full="${d.id}" aria-label="Enviar foto de ${esc(d.n)}">Enviar foto</button>`}</div>`}).join('')+(dn.length?`<div class="dsum">✓ Concluídos: ${dn.map(d=>`${esc(d.n)} (${num(d.t)} ${esc(d.u)})`).join(' · ')}</div>`:'')}
  const all=S.daily.every(d=>d.c>=d.t);
  const fd=fisDue();$('fisb').hidden=!fd||!S.name;
  $('fistxt').textContent=S.fisN?`Já se passaram 7 dias. Tire uma foto do seu físico pra registrar a semana ${S.fisN+1}. Recompensa: +50 XP · Vitalidade +1. A recompensa da missão diária fica bloqueada até você registrar.`:`O Sistema precisa do registro inicial do seu físico. Tire uma foto de corpo (espelho ou câmera frontal). Recompensa: +50 XP · Vitalidade +1. A recompensa da missão diária fica bloqueada até você registrar.`;
@@ -985,6 +991,7 @@ document.body.addEventListener('click',e=>{
   if(k==='f')proof(`Exame: ${R.f} flexões`,()=>{e.f=true;save()},{hint:`${R.f} flexões seguidas`,title:'[ EXAME ] '});
   if(k==='k')proof(`Exame: corrida de ${R.k} km`,()=>{e.k=true;save()},{hint:`corrida de ${R.k} km`,km:R.k,title:'[ EXAME ] '})}
  else if(b.dataset.pg){const t=b.dataset.pg;if(!t.startsWith('#')){const nb=document.querySelector(`nav button[data-t="${t}"]`);if(nb)nb.click();return}const el=document.querySelector(t);if(el&&!el.hidden){el.scrollIntoView({behavior:'smooth',block:'center'});el.animate&&el.animate([{outline:'2px solid var(--gold)'},{outline:'2px solid transparent'}],{duration:1400})}}
+ else if(b.dataset.how){howShow(b.dataset.how)}
  else if(b.dataset.wd){const d=+b.dataset.wd,a=S.work.days;S.work.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d);save()}
  else if(b.dataset.rx){S.rewards=S.rewards.filter(r=>r.id!==b.dataset.rx);save()}
  else if(b.dataset.x){S.quests=S.quests.filter(x=>x.id!==b.dataset.x);save()}
@@ -1411,9 +1418,10 @@ Jogador: rank ${curRank()} (E = iniciante, S = elite), nível ${S.level}. Atribu
 Rotina: trabalha seg-sex das 8h às 17h e vai à academia 3 vezes por semana (já foi ${S.week.g||0} nesta semana). O treino deve caber em 20 a 40 minutos, em casa ou na rua.
 Treinos recentes: ${hist}. Varie o foco em relação aos últimos dias.
 Regras: 4 a 6 exercícios; pelo menos 1 de cardio (corrida ou caminhada em km, ou em minutos); quantidades desafiadoras mas seguras para o rank (rank E: algo como 15 a 25 flexões e 1 a 2 km); use só as unidades "rep", "km", "min" ou "s"; nomes curtos em português; só exercícios possíveis com os equipamentos informados.
-Responda só JSON: {"foco":"ex.: Empurrar + core","exercicios":[{"n":"Flexões","q":20,"u":"rep"}]}`}],true);
+Para cada exercício, inclua "como" (3 passos curtos de execução) e "erro" (o erro mais comum, em 1 frase).
+Responda só JSON: {"foco":"ex.: Empurrar + core","exercicios":[{"n":"Flexões","q":20,"u":"rep","como":["passo 1","passo 2","passo 3"],"erro":"..."}]}`}],true);
   const a=JSON.parse(t.replace(/^```(json)?|```$/g,'').trim());const X=(a.exercicios||[]).filter(e=>e&&e.n&&UST[e.u]&&+e.q>0).slice(0,7);
-  if(X.length>=3){foco=String(a.foco||'Treino do dia').slice(0,40);L=X.map((e,i)=>{const[lo,hi]=UST[e.u],s=stepOf(e.u,+e.q),q=Math.max(lo,Math.min(hi,Math.round(+e.q/s)*s||lo));return {id:'g'+i,n:String(e.n).slice(0,30),b:q,t:q,u:e.u,s,c:0,ai:1}})}}catch(e){}}
+  if(X.length>=3){foco=String(a.foco||'Treino do dia').slice(0,40);L=X.map((e,i)=>{const[lo,hi]=UST[e.u],s=stepOf(e.u,+e.q),q=Math.max(lo,Math.min(hi,Math.round(+e.q/s)*s||lo));return {id:'g'+i,n:String(e.n).slice(0,30),b:q,t:q,u:e.u,s,c:0,ai:1,how:(Array.isArray(e.como)?e.como:[]).slice(0,4).map(x=>String(x).slice(0,140)),err:String(e.erro||'').slice(0,160)}})}}catch(e){}}
  if(!L){const T=ROT[dayNum(S.day)%ROT.length];foco=T.f;L=T.x.map(([n,b,u],i)=>({id:'r'+i,n,b,t:b,u,s:stepOf(u,b),c:0}))}
  S.daily=L;S.dfoco=foco;S.dbusy=false;applyDiff();
  S.dhist=[{d:S.day,f:foco,x:L.map(d=>`${d.n} ${num(d.t)} ${d.u}`).join(', ')}].concat((S.dhist||[]).filter(x=>x.d!==S.day)).slice(0,6);
@@ -1421,6 +1429,31 @@ Responda só JSON: {"foco":"ex.: Empurrar + core","exercicios":[{"n":"Flexões",
 $('dregen').onclick=()=>{if(S.claimed||S.daily.some(d=>d.c>0)||S.dregen===S.day||S.dbusy)return;S.dregen=S.day;genDaily(true)};
 $('daion').onchange=()=>{S.daiOn=$('daion').checked;S.dgen='';save();genDaily()};
 $('deqs').onclick=()=>{S.deq=$('deq').value.trim();$('deq').blur();save();sys('Equipamentos salvos. Valem a partir do próximo treino gerado.','[ SISTEMA ]')};
+
+/* ---------- como fazer ---------- */
+const HOWS={'Flexões':[['Mãos um pouco mais abertas que os ombros, corpo reto da cabeça ao calcanhar.','Desça até o peito quase tocar o chão, cotovelos a uns 45° do corpo.','Empurre o chão até estender os braços, sem deixar o quadril cair.'],'Deixar o quadril afundar ou empinar.'],
+ 'Flexões diamante':[['Mãos juntas embaixo do peito, formando um losango com indicadores e polegares.','Desça mantendo os cotovelos perto do corpo.','Suba empurrando, corpo sempre reto.'],'Abrir os cotovelos para os lados.'],
+ 'Prancha':[['Antebraços no chão, cotovelos embaixo dos ombros.','Corpo em linha reta, abdômen e glúteos contraídos.','Segure a posição respirando normalmente.'],'Quadril alto demais ou afundado.'],
+ 'Abdominais':[['Deitado, joelhos dobrados e pés apoiados.','Suba o tronco contraindo o abdômen, sem puxar a cabeça com as mãos.','Desça devagar até as escápulas tocarem o chão.'],'Puxar o pescoço com as mãos.'],
+ 'Corrida':[['Aqueça andando 3 a 5 minutos.','Corra num ritmo em que ainda dá pra falar frases curtas.','Passadas curtas, tronco levemente inclinado, braços soltos.'],'Começar rápido demais e parar no meio.'],
+ 'Barra fixa':[['Mãos na barra, um pouco mais abertas que os ombros, palmas para frente.','Puxe até o queixo passar a barra, peito em direção à barra.','Desça controlando até estender os braços.'],'Balançar o corpo para ganhar impulso.'],
+ 'Agachamentos':[['Pés na largura dos ombros, pontas levemente para fora.','Desça levando o quadril para trás, como se fosse sentar, até as coxas ficarem paralelas ao chão.','Suba empurrando o chão com os calcanhares.'],'Joelhos fechando para dentro.'],
+ 'Afundos':[['Dê um passo largo à frente.','Desça até os dois joelhos formarem ângulos de 90°.','Volte e alterne as pernas.'],'Joelho da frente passando muito da ponta do pé.'],
+ 'Superman':[['Deitado de barriga para baixo, braços estendidos à frente.','Eleve braços, peito e pernas ao mesmo tempo.','Segure 1 segundo e desça devagar.'],'Forçar o pescoço para cima.'],
+ 'Caminhada rápida':[['Ande num ritmo acelerado, que deixa a respiração mais forte.','Balance os braços acompanhando as passadas.','Mantenha o ritmo constante até o fim.'],'Diminuir o ritmo no meio do caminho.'],
+ 'Agachamento com salto':[['Agache como no agachamento normal.','Exploda para cima saltando.','Aterrisse suave, já descendo para o próximo.'],'Aterrissar com os joelhos travados.'],
+ 'Elevação de panturrilha':[['Em pé, apoie a ponta dos pés num degrau ou no chão.','Suba ficando na ponta dos pés.','Desça devagar.'],'Fazer rápido demais, sem amplitude.'],
+ 'Polichinelos':[['Pés juntos, braços ao lado do corpo.','Salte abrindo pernas e levando os braços acima da cabeça.','Salte de volta à posição inicial.'],'Bater os pés no chão com força.'],
+ 'Burpees':[['Agache e apoie as mãos no chão.','Jogue os pés para trás, faça uma flexão.','Volte os pés, levante e salte com os braços para cima.'],'Deixar o quadril cair na fase da prancha.']};
+let howCur=null;
+async function howShow(id){const d=S.daily.find(x=>x.id===id);if(!d)return;howCur=id;
+ $('howt').textContent=d.n;$('howq').textContent=`Meta de hoje: ${num(d.t)} ${d.u}`;$('howyt').href='https://www.youtube.com/results?search_query='+encodeURIComponent('como fazer '+d.n+' execução correta');
+ const draw=()=>{if(howCur!==id)return;const st=d.how&&d.how.length?d.how:(HOWS[d.n]||[])[0],er=d.err||(HOWS[d.n]||[])[1];
+  $('howb').innerHTML=st&&st.length?`<ol>${st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${er?`<p class="qsub" style="color:var(--gold);margin:0">Erro comum: ${esc(er)}</p>`:''}`:(aiKey()&&!d.howFail?'<p class="qsub">O Sistema está escrevendo o passo a passo…</p>':'<p class="qsub">Veja a execução nos vídeos abaixo.</p>')};
+ draw();$('howw').classList.add('on');
+ if(!(d.how&&d.how.length)&&!HOWS[d.n]&&aiKey()){try{const t=await gem([{text:`Explique como executar o exercício "${d.n}" corretamente. Responda só JSON: {"como":["3 passos curtos"],"erro":"o erro mais comum em 1 frase"}`}],true);
+  const a=JSON.parse(t.replace(/^```(json)?|```$/g,'').trim());d.how=(a.como||[]).slice(0,4).map(x=>String(x).slice(0,140));d.err=String(a.erro||'').slice(0,160);save()}catch(e){d.how=[];d.howFail=1}draw()}}
+$('howx').onclick=()=>{$('howw').classList.remove('on');howCur=null};
 
 /* ---------- creatina ---------- */
 const creaOk=()=>S.crea&&S.crea.day===S.day;
